@@ -25,7 +25,14 @@ export class NavComponent implements OnInit, OnDestroy {
   @ViewChild("binderInput") binderInput !: ElementRef<HTMLInputElement>
   @ViewChild("binderError") binderError !: ElementRef<HTMLInputElement>
 
-  isMobileOpen = false;
+  private mobileOpen = false;
+  // Mirror the state as a class on body so the navbar (otherwise above the
+  // menu) can sit below it.
+  get isMobileOpen(): boolean { return this.mobileOpen; }
+  set isMobileOpen(value: boolean) {
+    this.mobileOpen = value;
+    document.body.classList.toggle('sidebar-drawer-open', value);
+  }
   get nativePhoneDrawer() {
     return isNativePhonePlatform();
   }
@@ -459,6 +466,7 @@ export class NavComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
+    document.body.classList.remove('sidebar-drawer-open');
     ++this.sharingRequest;
     ++this.previewRequest;
     ++this.labelCountsRequest;

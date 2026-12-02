@@ -3880,3 +3880,13 @@ pre.kept-code .kept-code-input {
 }
 
 app-input .kept-code-leading-line { min-height: 24px; cursor: text; }
+
+// Open menu on phones: place the navbar (search bar, icons) below the scrim
+// and the menu so nothing floats above the menu.
+body.sidebar-drawer-open app-navbar .main-container {
+  z-index: 98;
+}
+body.sidebar-drawer-open .mobile-compose-fab,
+body.sidebar-drawer-open .smart-capture-fab {
+  z-index: 98 !important;
+}
