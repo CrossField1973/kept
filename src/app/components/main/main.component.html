@@ -38,15 +38,41 @@
             <app-notes></app-notes>
         </div>
     </div>
-    <button class="mobile-compose-fab" type="button" [attr.aria-label]="'main.new_note' | translate" (click)="openMobileComposer()">
-      <span class="material-symbols-outlined">edit_note</span>
-    </button>
-    @if (smartCaptureEntryVisible()) {
-      <button class="smart-capture-fab" type="button" [attr.aria-label]="'main.smart_capture' | translate" (click)="startSmartCapture()">
-        <span class="material-symbols-outlined">mic</span>
-        <span class="smart-capture-label">{{ 'main.smart_capture' | translate }}</span>
-      </button>
+    @if (createMenuOpen) {
+      <div class="create-menu-backdrop" aria-hidden="true" (click)="closeCreateMenu()"></div>
     }
+    <div class="create-menu" [class.open]="createMenuOpen">
+      @if (createMenuOpen) {
+        <div class="create-menu-items" role="menu">
+          @if (smartCaptureEntryVisible()) {
+            <button type="button" role="menuitem" class="create-menu-item" (click)="createSmartCaptureNote()">
+              <span class="create-menu-label">{{ 'main.smart_capture' | translate }}</span>
+              <span class="create-menu-icon material-symbols-outlined">mic</span>
+            </button>
+          }
+          <button type="button" role="menuitem" class="create-menu-item" (click)="createNote('image')">
+            <span class="create-menu-label">{{ 'input.image' | translate }}</span>
+            <span class="create-menu-icon material-symbols-outlined">image</span>
+          </button>
+          <button type="button" role="menuitem" class="create-menu-item" (click)="createNote('drawing')">
+            <span class="create-menu-label">{{ 'input.drawing' | translate }}</span>
+            <span class="create-menu-icon material-symbols-outlined">draw</span>
+          </button>
+          <button type="button" role="menuitem" class="create-menu-item" (click)="createNote('checklist')">
+            <span class="create-menu-label">{{ 'input.list' | translate }}</span>
+            <span class="create-menu-icon material-symbols-outlined">check_box</span>
+          </button>
+          <button type="button" role="menuitem" class="create-menu-item" (click)="createNote('plain')">
+            <span class="create-menu-label">{{ 'main.create_text' | translate }}</span>
+            <span class="create-menu-icon material-symbols-outlined">edit_note</span>
+          </button>
+        </div>
+      }
+      <button class="mobile-compose-fab" type="button" [class.open]="createMenuOpen" aria-haspopup="menu"
+        [attr.aria-expanded]="createMenuOpen" [attr.aria-label]="'main.new_note' | translate" (click)="toggleCreateMenu()">
+        <span class="material-symbols-outlined">add</span>
+      </button>
+    </div>
     @if (isAndroidSmartCapture() && showGemmaFallbackInstallPrompt) {
       <div class="smart-gemma-prompt" role="region" [attr.aria-label]="'main.smart_capture_local_model' | translate">
         <button type="button" class="smart-gemma-main" (click)="installGemmaFallbackModel()" [disabled]="gemmaFallbackInstalling">

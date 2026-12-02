@@ -1301,3 +1301,66 @@
     color: #202124;
   }
 */
+
+.mobile-compose-fab .material-symbols-outlined {
+  transition: transform 0.2s ease;
+}
+
+.mobile-compose-fab.open .material-symbols-outlined {
+  transform: rotate(45deg);
+}
+
+// Anlegen-Menü wie bei Google Keep: Einträge stapeln sich über dem Plus-Button.
+.create-menu-backdrop {
+  background: rgba(0, 0, 0, 0.45);
+  inset: 0;
+  position: fixed;
+  z-index: 1390;
+}
+
+.create-menu-items {
+  align-items: flex-end;
+  bottom: max(88px, calc(env(safe-area-inset-bottom, 0px) + 72px));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  position: fixed;
+  right: max(16px, calc(env(safe-area-inset-right, 0px) + 8px));
+  z-index: 1400;
+}
+
+.create-menu-item {
+  align-items: center;
+  background: none;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  gap: 12px;
+  padding: 0;
+
+  .create-menu-label {
+    background: #3c4043;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+    color: #e8eaed;
+    font-size: 14px;
+    padding: 6px 12px;
+  }
+
+  .create-menu-icon {
+    align-items: center;
+    background: #feefc3;
+    border-radius: 14px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+    color: #3c4043;
+    display: inline-flex;
+    font-size: 24px;
+    height: 48px;
+    justify-content: center;
+    width: 48px;
+  }
+
+  &:active .create-menu-icon {
+    transform: scale(0.95);
+  }
+}

@@ -209,6 +209,26 @@ export class MainComponent implements OnInit, AfterViewInit, OnDestroy {
     this.Shared.openMobileComposer.next(true)
   }
 
+  createMenuOpen = false
+
+  toggleCreateMenu() {
+    this.createMenuOpen = !this.createMenuOpen
+  }
+
+  closeCreateMenu() {
+    this.createMenuOpen = false
+  }
+
+  createNote(type: 'plain' | 'checklist' | 'drawing' | 'image') {
+    this.createMenuOpen = false
+    this.Shared.widgetCreateRequested.next({ requestId: crypto.randomUUID(), type })
+  }
+
+  createSmartCaptureNote() {
+    this.createMenuOpen = false
+    void this.startSmartCapture()
+  }
+
   private async initializeDeviceSyncInvite() {
     await this.auth.workspace.ready;
     if (this.destroyed) return;

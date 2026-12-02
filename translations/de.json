@@ -1258,7 +1258,8 @@
     "workspace_migration.update_the_native_kept_app_before_moving_notes_to_a_server": "Aktualisiere die native Kept-App, bevor du Notizen auf einen Server verschiebst.",
     "workspace_migration.update_your_kept_server_before_moving_device_notes": "Aktualisiere deinen Kept-Server, bevor du Gerätenotizen verschiebst.",
     "workspace_migration.update_your_kept_server_before_moving_device_notes_this_server_ne": "Aktualisiere deinen Kept-Server, bevor du Gerätenotizen verschiebst. Auf diesem Server muss der Fehler bei der Migrationsprüfsumme behoben werden.",
-    "workspace_migration.verifying_the_transfer": "Übertragung wird überprüft …"
+    "workspace_migration.verifying_the_transfer": "Übertragung wird überprüft …",
+    "main.create_text": "Text"
   },
   "android": {
     "clientcertificatepolicy.expired": "Das Clientzertifikat {{name}} ist abgelaufen. Installiere auf diesem Gerät ein erneuertes Zertifikat und wähle es anschließend unter „Erweiterte Verbindungseinstellungen“ aus.",

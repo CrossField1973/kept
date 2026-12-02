@@ -13,7 +13,7 @@ import { CatalogItem } from '../interfaces/workspace';
 import { BindersService } from './binders.service';
 import { environment } from 'src/environments/environment';
 declare var Snackbar: any
-export type WidgetCreateType = 'plain' | 'checklist' | 'drawing'
+export type WidgetCreateType = 'plain' | 'checklist' | 'drawing' | 'image'
 export type WidgetCreateRequest = { requestId: string; type: WidgetCreateType }
 @Injectable({
   providedIn: 'root'

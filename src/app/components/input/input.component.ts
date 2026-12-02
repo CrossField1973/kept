@@ -429,6 +429,7 @@ export class InputComponent implements OnInit {
       this.mobileNewNoteStarterDismissed = true
       if (request.type === 'checklist') this.startMobileChecklist()
       else if (request.type === 'drawing') this.startMobileDrawing()
+      else if (request.type === 'image') this.openImagePicker()
       else requestAnimationFrame(() => this.noteBody?.nativeElement.focus())
 
       this.cd.detectChanges()
