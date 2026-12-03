@@ -116,7 +116,8 @@ export class InputComponent implements OnInit {
     '.pdf', '.doc', '.docx', '.xls', '.xlsx', '.ppt', '.pptx',
     '.txt', '.csv', '.md', '.json', '.xml',
     '.zip', '.rar', '.7z', '.gz', '.tar',
-    '.odt', '.ods', '.odp'
+    '.odt', '.ods', '.odp',
+    '.webm', '.ogg', '.m4a', '.mp3', '.wav'
   ].join(',')
   labels: LabelI[] = []
   private labelsDirty = false
@@ -397,6 +398,7 @@ export class InputComponent implements OnInit {
   }
 
   closeNote() {
+    this.cancelAudioRecording()
     this.teardownDrawingResize()
     this.toggleNoteVisibility(false)
     this.mobileComposeMode = false
@@ -430,6 +432,7 @@ export class InputComponent implements OnInit {
       if (request.type === 'checklist') this.startMobileChecklist()
       else if (request.type === 'drawing') this.startMobileDrawing()
       else if (request.type === 'image') this.openImagePicker()
+      else if (request.type === 'audio') void this.startAudioRecording()
       else requestAnimationFrame(() => this.noteBody?.nativeElement.focus())
 
       this.cd.detectChanges()
@@ -1900,6 +1903,95 @@ export class InputComponent implements OnInit {
     }))
   }
 
+  // ── Sprachnotiz aufnehmen ─────────────────────────────────────────────────
+  audioRecording = false
+  audioElapsedSeconds = 0
+  private audioRecorder?: MediaRecorder
+  private audioStream?: MediaStream
+  private audioChunks: Blob[] = []
+  private audioTimer?: ReturnType<typeof setInterval>
+  private audioCancelled = false
+
+  audioRecordingSupported() {
+    return !!navigator.mediaDevices?.getUserMedia && typeof MediaRecorder !== 'undefined'
+  }
+
+  audioElapsedLabel() {
+    const minutes = Math.floor(this.audioElapsedSeconds / 60)
+    const seconds = this.audioElapsedSeconds % 60
+    return `${minutes}:${String(seconds).padStart(2, '0')}`
+  }
+
+  async startAudioRecording(event?: Event) {
+    event?.preventDefault()
+    event?.stopPropagation()
+    if (this.audioRecording) return
+    if (!this.audioRecordingSupported()) {
+      this.showAttachmentMessage('Audio recording is not supported in this browser.')
+      return
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      const type = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus']
+        .find(candidate => MediaRecorder.isTypeSupported(candidate))
+      const recorder = new MediaRecorder(stream, type ? { mimeType: type } : undefined)
+      this.audioStream = stream
+      this.audioRecorder = recorder
+      this.audioChunks = []
+      this.audioCancelled = false
+      recorder.ondataavailable = chunk => { if (chunk.data.size) this.audioChunks.push(chunk.data) }
+      recorder.onstop = () => { void this.finishAudioRecording(recorder.mimeType || type || 'audio/webm') }
+      recorder.start(1000)
+      this.audioRecording = true
+      this.audioElapsedSeconds = 0
+      this.audioTimer = setInterval(() => { this.audioElapsedSeconds++; this.cd.detectChanges() }, 1000)
+      this.cd.detectChanges()
+    } catch {
+      this.releaseAudioRecorder()
+      this.showAttachmentMessage('Microphone access was denied or is unavailable.')
+    }
+  }
+
+  stopAudioRecording(event?: Event) {
+    event?.preventDefault()
+    event?.stopPropagation()
+    if (this.audioRecorder?.state === 'recording') this.audioRecorder.stop()
+  }
+
+  cancelAudioRecording(event?: Event) {
+    event?.preventDefault()
+    event?.stopPropagation()
+    this.audioCancelled = true
+    if (this.audioRecorder?.state === 'recording') this.audioRecorder.stop()
+    else this.releaseAudioRecorder()
+  }
+
+  private releaseAudioRecorder() {
+    clearInterval(this.audioTimer)
+    this.audioTimer = undefined
+    this.audioStream?.getTracks().forEach(track => track.stop())
+    this.audioStream = undefined
+    this.audioRecorder = undefined
+    this.audioRecording = false
+  }
+
+  private async finishAudioRecording(recordedType: string) {
+    const chunks = this.audioChunks
+    const cancelled = this.audioCancelled
+    this.audioChunks = []
+    this.releaseAudioRecorder()
+    this.cd.detectChanges()
+    if (cancelled || !chunks.length) return
+    const base = recordedType.split(';')[0].trim().toLowerCase()
+    const type = ['audio/webm', 'audio/mp4', 'audio/ogg'].includes(base) ? base : 'audio/webm'
+    const extension = type === 'audio/mp4' ? 'm4a' : type === 'audio/ogg' ? 'ogg' : 'webm'
+    const now = new Date()
+    const pad = (value: number) => String(value).padStart(2, '0')
+    const name = `voice-note-${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}.${extension}`
+    await this.addAttachmentFiles([new File([new Blob(chunks, { type })], name, { type })])
+    this.cd.detectChanges()
+  }
+
   openAttachmentPicker(event?: Event) {
     event?.preventDefault()
     event?.stopPropagation()
@@ -1913,7 +2005,7 @@ export class InputComponent implements OnInit {
     input.value = ''
   }
 
-  async addAttachmentFiles(fileList: FileList | null) {
+  async addAttachmentFiles(fileList: FileList | File[] | null) {
     if (!fileList?.length) return
     const files = Array.from(fileList).filter(file => this.isAllowedAttachment(file))
     if (!files.length) {
@@ -2048,6 +2140,7 @@ export class InputComponent implements OnInit {
     const mime = 'type' in attachment ? attachment.type : attachment.mimeType
     const ext = name.split('.').pop()?.toLowerCase() || ''
     if (mime.startsWith('image/')) return 'image'
+    if (mime.startsWith('audio/') || ['webm', 'ogg', 'm4a', 'mp3', 'wav'].includes(ext)) return 'graphic_eq'
     if (mime.includes('pdf')) return 'picture_as_pdf'
     if (['txt', 'md', 'csv', 'json', 'xml'].includes(ext)) return 'description'
     if (['zip', 'rar', '7z', 'gz', 'tar'].includes(ext)) return 'folder_zip'

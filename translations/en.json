@@ -1326,7 +1326,10 @@
     "workspace_migration.update_your_kept_server_before_moving_device_notes": "Update your Kept server before moving device notes.",
     "workspace_migration.update_your_kept_server_before_moving_device_notes_this_server_ne": "Update your Kept server before moving device notes. This server needs the migration checksum fix.",
     "workspace_migration.verifying_the_transfer": "Verifying the transfer…",
-    "main.create_text": "Text"
+    "main.create_text": "Text",
+    "main.create_audio": "Voice note",
+    "input.recording": "Recording …",
+    "input.stop_recording": "Stop and attach"
   },
   "android": {
     "clientcertificatepolicy.expired": "The {{name}} client certificate expired. Install a renewed certificate on this device, then choose it under Advanced connection settings.",

@@ -240,6 +240,13 @@ const SAFE_ATTACHMENT_TYPES = new Map([
   ['application/vnd.oasis.opendocument.text', '.odt'],
   ['application/vnd.oasis.opendocument.spreadsheet', '.ods'],
   ['application/vnd.oasis.opendocument.presentation', '.odp'],
+  // Voice notes recorded in the app (MediaRecorder: webm/opus, ogg, or mp4 on Safari) and common audio files.
+  ['audio/webm', '.webm'],
+  ['audio/ogg', '.ogg'],
+  ['audio/mp4', '.m4a'],
+  ['audio/mpeg', '.mp3'],
+  ['audio/wav', '.wav'],
+  ['audio/x-wav', '.wav'],
   // Images and attachments of encrypted notes, sealed in the app (issue #27).
   ['application/octet-stream', '.keptenc']
 ]);
@@ -1335,7 +1342,8 @@ function randomHex(bytes = 32) {
 }
 
 function safeAttachmentExtension(file) {
-  const mimeType = String(file?.mimetype || '').toLowerCase();
+  // Ignore parameters such as "audio/webm;codecs=opus".
+  const mimeType = String(file?.mimetype || '').toLowerCase().split(';')[0].trim();
   const expectedExt = SAFE_ATTACHMENT_TYPES.get(mimeType);
   if (!expectedExt) return '';
 

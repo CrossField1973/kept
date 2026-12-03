@@ -821,6 +821,15 @@
 </ng-template>
 <!--* attachments template -->
 <ng-template #attachmentsTemplate>
+  @if (audioRecording) {
+    <div class="audio-recorder" role="status">
+      <span class="audio-recorder-dot" aria-hidden="true"></span>
+      <span class="audio-recorder-label">{{ 'input.recording' | translate }}</span>
+      <span class="audio-recorder-time">{{ audioElapsedLabel() }}</span>
+      <button type="button" class="audio-recorder-cancel" (click)="cancelAudioRecording($event)">{{ 'common.cancel' | translate }}</button>
+      <button type="button" class="audio-recorder-stop" (click)="stopAudioRecording($event)">{{ 'input.stop_recording' | translate }}</button>
+    </div>
+  }
   @if (attachments.length || pendingAttachmentFiles.length || isUploadingAttachment) {
     <div class="attachments-list">
       @for (attachment of attachments; track attachment.syncId || attachment.id) {

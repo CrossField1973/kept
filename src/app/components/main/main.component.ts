@@ -219,7 +219,7 @@ export class MainComponent implements OnInit, AfterViewInit, OnDestroy {
     this.createMenuOpen = false
   }
 
-  createNote(type: 'plain' | 'checklist' | 'drawing' | 'image') {
+  createNote(type: 'plain' | 'checklist' | 'drawing' | 'image' | 'audio') {
     this.createMenuOpen = false
     this.Shared.widgetCreateRequested.next({ requestId: crypto.randomUUID(), type })
   }

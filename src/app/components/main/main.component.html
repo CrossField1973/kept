@@ -50,6 +50,10 @@
               <span class="create-menu-icon material-symbols-outlined">mic</span>
             </button>
           }
+          <button type="button" role="menuitem" class="create-menu-item" (click)="createNote('audio')">
+            <span class="create-menu-label">{{ 'main.create_audio' | translate }}</span>
+            <span class="create-menu-icon material-symbols-outlined">graphic_eq</span>
+          </button>
           <button type="button" role="menuitem" class="create-menu-item" (click)="createNote('image')">
             <span class="create-menu-label">{{ 'input.image' | translate }}</span>
             <span class="create-menu-icon material-symbols-outlined">image</span>

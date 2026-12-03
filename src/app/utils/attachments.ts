@@ -7,6 +7,7 @@ const TYPES: Record<string,string> = {
   txt:'text/plain',csv:'text/csv',md:'text/markdown',json:'application/json',xml:'application/xml',
   zip:'application/zip',rar:'application/vnd.rar','7z':'application/x-7z-compressed',gz:'application/gzip',tar:'application/x-tar',
   odt:'application/vnd.oasis.opendocument.text',ods:'application/vnd.oasis.opendocument.spreadsheet',odp:'application/vnd.oasis.opendocument.presentation',
+  webm:'audio/webm',ogg:'audio/ogg',m4a:'audio/mp4',mp3:'audio/mpeg',wav:'audio/wav',
   // Images and attachments of encrypted notes (see utils/note-crypto.ts).
   keptenc:'application/octet-stream'
 };
@@ -14,7 +15,8 @@ const ALIASES: Record<string,string> = {'application/x-zip-compressed':'applicat
 export function attachmentMimeType(filename: string, type = '') {
   const extension = filename.toLowerCase().match(/\.([a-z0-9]+)$/)?.[1] || '';
   const expected = TYPES[extension];
-  const supplied = ALIASES[type.toLowerCase()] || type.toLowerCase();
+  const base = type.toLowerCase().split(';')[0].trim();
+  const supplied = ALIASES[base] || base;
   if (!expected || (supplied && supplied !== 'application/octet-stream' && supplied !== 'text/plain' && supplied !== expected)) throw new Error('Choose a supported document, text file or archive.');
   return supplied === 'text/plain' ? supplied : expected;
 }
@@ -23,6 +25,7 @@ export function attachmentMimeType(filename: string, type = '') {
 // text. Never XML or HTML as markup: the file would run with Kept's access.
 const VIEWABLE: Record<string,string> = {
   pdf:'application/pdf',
+  webm:'audio/webm',ogg:'audio/ogg',m4a:'audio/mp4',mp3:'audio/mpeg',wav:'audio/wav',
   txt:'text/plain;charset=utf-8',csv:'text/plain;charset=utf-8',md:'text/plain;charset=utf-8',
   json:'text/plain;charset=utf-8',xml:'text/plain;charset=utf-8'
 };
