@@ -135,6 +135,31 @@ export class SettingsComponent implements OnInit, OnDestroy {
   // Kategorie der Einstellungsseite (?c=…). Ohne Auswahl zeigt das Handy die Liste.
   category: string | null = null;
 
+  // Transkription von Sprachnotizen (nur Admin, Server-weit)
+  transcription = { mode: 'off' as 'off' | 'server' | 'local', url: '', model: 'whisper-1', language: '' };
+  isSavingTranscription = false;
+
+  async loadTranscription() {
+    if (!this.authService.isAdmin || this.authService.isLocal) return;
+    try {
+      const saved = await this.authService.getTranscriptionSettings();
+      this.transcription = { mode: saved.mode || 'off', url: saved.url || '', model: saved.model || 'whisper-1', language: saved.language || '' };
+    } catch {}
+  }
+
+  async saveTranscription() {
+    this.isSavingTranscription = true; this.error = ''; this.success = '';
+    try {
+      const mode = this.transcription.mode === 'server' ? 'server' : 'off';
+      await this.authService.saveTranscriptionSettings({ ...this.transcription, mode });
+      this.success = uiText('settings.transcription_saved');
+    } catch (error: any) {
+      this.error = error?.error?.error || uiText('settings.transcription_save_failed');
+    } finally {
+      this.isSavingTranscription = false;
+    }
+  }
+
   get permissionsCategoryVisible() {
     return this.isIos || this.isAndroid || this.notificationPermissionsVisible;
   }
@@ -272,6 +297,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
   }
 
   async ngOnInit() {
+    void this.loadTranscription();
     if (this.authService.workspace.canUseLocal || this.authService.currentUser) await this.loadDeviceData();
     await this.deviceMove.ready;
     if (this.authService.isLocal && this.route.snapshot.queryParamMap.get('move') === 'cloud') {

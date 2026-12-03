@@ -1264,7 +1264,21 @@
     "input.recording": "Aufnahme läuft …",
     "input.stop_recording": "Beenden und anhängen",
     "settings.category_data": "Daten & Sicherung",
-    "sidenav.manage_users": "Benutzer verwalten"
+    "sidenav.manage_users": "Benutzer verwalten",
+    "settings.transcription": "Transkription von Sprachnotizen",
+    "settings.transcription_desc": "Wandelt Sprachnotizen automatisch in Text um. Die Aufnahme geht von diesem Kept-Server an den gewählten Spracherkennungsdienst; verschlüsselte Notizen werden nie gesendet.",
+    "settings.transcription_source": "Quelle",
+    "settings.transcription_off": "Aus",
+    "settings.transcription_server": "Eigener Whisper-Server",
+    "settings.transcription_local": "Modell auf diesem Gerät (folgt später)",
+    "settings.transcription_url": "Serveradresse",
+    "settings.transcription_url_desc": "OpenAI-kompatibler Endpunkt, zum Beispiel http://192.168.178.171:8002",
+    "settings.transcription_model": "Modellname",
+    "settings.transcription_language": "Sprache",
+    "settings.transcription_language_desc": "Sprachcode wie de oder en. Leer lassen für automatische Erkennung.",
+    "settings.transcription_saved": "Transkriptions-Einstellungen gespeichert.",
+    "settings.transcription_save_failed": "Die Transkriptions-Einstellungen konnten nicht gespeichert werden.",
+    "input.transcribing": "Transkribiere …"
   },
   "android": {
     "clientcertificatepolicy.expired": "Das Clientzertifikat {{name}} ist abgelaufen. Installiere auf diesem Gerät ein erneuertes Zertifikat und wähle es anschließend unter „Erweiterte Verbindungseinstellungen“ aus.",

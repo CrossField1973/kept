@@ -72,6 +72,14 @@ export interface OidcLinkStatus {
   connectedAt: string | null
 }
 
+export interface TranscriptionSettings {
+  enabled: boolean;
+  mode?: 'off' | 'server';
+  url?: string;
+  model?: string;
+  language?: string;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -820,6 +828,28 @@ export class AuthService implements OnDestroy {
       settings,
       { headers: this.authHeaders() }
     ));
+  }
+
+  async getTranscriptionSettings() {
+    return await firstValueFrom(this.http.get<TranscriptionSettings>(
+      `${this.apiUrl}/settings/transcription`, { headers: this.authHeaders() }
+    ));
+  }
+
+  async saveTranscriptionSettings(settings: Partial<Pick<TranscriptionSettings, 'mode' | 'url' | 'model' | 'language'>>) {
+    return await firstValueFrom(this.http.patch<TranscriptionSettings>(
+      `${this.apiUrl}/settings/transcription`, settings, { headers: this.authHeaders() }
+    ));
+  }
+
+  /** Schickt eine Aufnahme an den vom Admin eingerichteten Whisper-Server und gibt den Text zurück. */
+  async transcribeAudio(file: File): Promise<string> {
+    const form = new FormData();
+    form.append('file', file, file.name);
+    const result = await firstValueFrom(this.http.post<{ text: string }>(
+      `${this.apiUrl}/transcribe`, form, { headers: this.authHeaders() }
+    ).pipe(timeout(190000)));
+    return result.text || '';
   }
 
   async register(username: string, displayName: string, email: string, password: string) {

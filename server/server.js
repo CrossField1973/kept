@@ -4897,6 +4897,93 @@ app.patch('/api/settings/registration', requireAuth, requireAdmin, asyncRoute(as
   });
 }));
 
+// ─── Voice note transcription (optional, off by default) ─────────────────
+// An admin points Kept at an OpenAI-compatible Whisper endpoint
+// (POST <url>/v1/audio/transcriptions, e.g. whisper.cpp or faster-whisper behind
+// a small proxy). The server forwards a recording and returns the text; nothing
+// is stored here. Only admins can set the URL, so users cannot aim the server
+// at arbitrary addresses.
+const TRANSCRIPTION_MAX_BYTES = 25 * 1024 * 1024;
+const TRANSCRIPTION_TIMEOUT_MS = 180000;
+const transcriptionUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { ...MULTIPART_FIELD_LIMITS, fileSize: TRANSCRIPTION_MAX_BYTES, files: 1, fields: 4 }
+});
+
+async function transcriptionConfig() {
+  const mode = await getAppSetting('transcriptionMode', 'off');
+  return {
+    mode: mode === 'server' ? 'server' : 'off',
+    url: await getAppSetting('transcriptionUrl', ''),
+    model: await getAppSetting('transcriptionModel', 'whisper-1'),
+    language: await getAppSetting('transcriptionLanguage', '')
+  };
+}
+
+function normalizeTranscriptionUrl(value) {
+  const raw = String(value || '').trim();
+  if (!raw) return '';
+  let parsed;
+  try { parsed = new URL(raw); } catch { return null; }
+  if (!['http:', 'https:'].includes(parsed.protocol) || parsed.username || parsed.password || parsed.search || parsed.hash) return null;
+  return parsed.origin + parsed.pathname.replace(/\/+$/, '');
+}
+
+app.get('/api/settings/transcription', requireAuth, asyncRoute(async (req, res) => {
+  const config = await transcriptionConfig();
+  const enabled = config.mode === 'server' && !!config.url;
+  if (req.user.role !== 'admin') return res.json({ enabled });
+  res.json({ enabled, ...config });
+}));
+
+app.patch('/api/settings/transcription', requireAuth, requireAdmin, asyncRoute(async (req, res) => {
+  const body = req.body || {};
+  if (body.mode !== undefined && !['off', 'server'].includes(body.mode)) return res.status(400).json({ error: 'Unknown transcription mode.' });
+  if (body.url !== undefined) {
+    const url = normalizeTranscriptionUrl(body.url);
+    if (url === null) return res.status(400).json({ error: 'Enter a valid http:// or https:// address without a query string.' });
+    await setAppSetting('transcriptionUrl', url);
+  }
+  if (body.mode !== undefined) await setAppSetting('transcriptionMode', body.mode);
+  if (body.model !== undefined) await setAppSetting('transcriptionModel', String(body.model).trim().slice(0, 100) || 'whisper-1');
+  if (body.language !== undefined) {
+    const language = String(body.language).trim().toLowerCase();
+    if (language && !/^[a-z]{2,3}(-[a-z]{2,4})?$/.test(language)) return res.status(400).json({ error: 'Enter a language code such as de or en, or leave it empty.' });
+    await setAppSetting('transcriptionLanguage', language);
+  }
+  const config = await transcriptionConfig();
+  if (config.mode === 'server' && !config.url) {
+    await setAppSetting('transcriptionMode', 'off');
+    return res.status(400).json({ error: 'Enter the address of the transcription server first.' });
+  }
+  res.json({ enabled: config.mode === 'server' && !!config.url, ...config });
+}));
+
+app.post('/api/transcribe', requireAuth, transcriptionUpload.single('file'), asyncRoute(async (req, res) => {
+  const config = await transcriptionConfig();
+  if (config.mode !== 'server' || !config.url) return res.status(503).json({ error: 'Transcription is not set up on this server.' });
+  const file = req.file;
+  const type = String(file?.mimetype || '').toLowerCase().split(';')[0].trim();
+  if (!file || !type.startsWith('audio/')) return res.status(400).json({ error: 'Send an audio recording.' });
+  const form = new FormData();
+  form.append('file', new Blob([file.buffer], { type }), `recording${SAFE_ATTACHMENT_TYPES.get(type) || '.webm'}`);
+  form.append('model', config.model || 'whisper-1');
+  form.append('response_format', 'json');
+  if (config.language) form.append('language', config.language);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TRANSCRIPTION_TIMEOUT_MS);
+  try {
+    const response = await fetch(`${config.url}/v1/audio/transcriptions`, { method: 'POST', body: form, signal: controller.signal });
+    if (!response.ok) return res.status(502).json({ error: 'The transcription server could not process the recording.' });
+    const data = await response.json();
+    res.json({ text: String(data?.text || '').trim() });
+  } catch {
+    res.status(502).json({ error: 'Could not reach the transcription server.' });
+  } finally {
+    clearTimeout(timer);
+  }
+}));
+
 // ─── Invite a user by email ─────────────────────────────────────────────
 // Generic, optional, off by default: needs an admin to explicitly enable
 // it (inviteByEmailEnabled), and that toggle only appears at all when

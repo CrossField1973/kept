@@ -1331,7 +1331,21 @@
     "input.recording": "Recording …",
     "input.stop_recording": "Stop and attach",
     "settings.category_data": "Data & backup",
-    "sidenav.manage_users": "Manage users"
+    "sidenav.manage_users": "Manage users",
+    "settings.transcription": "Voice note transcription",
+    "settings.transcription_desc": "Turn voice notes into text automatically. The recording is sent from this Kept server to the speech recognition service you choose; encrypted notes are never sent.",
+    "settings.transcription_source": "Source",
+    "settings.transcription_off": "Off",
+    "settings.transcription_server": "Own Whisper server",
+    "settings.transcription_local": "Model on this device (coming later)",
+    "settings.transcription_url": "Server address",
+    "settings.transcription_url_desc": "OpenAI-compatible endpoint, for example http://192.168.178.171:8002",
+    "settings.transcription_model": "Model name",
+    "settings.transcription_language": "Language",
+    "settings.transcription_language_desc": "Language code such as de or en. Leave empty to detect it automatically.",
+    "settings.transcription_saved": "Transcription settings saved.",
+    "settings.transcription_save_failed": "Could not save the transcription settings.",
+    "input.transcribing": "Transcribing …"
   },
   "android": {
     "clientcertificatepolicy.expired": "The {{name}} client certificate expired. Install a renewed certificate on this device, then choose it under Advanced connection settings.",

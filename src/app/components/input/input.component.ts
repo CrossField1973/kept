@@ -1988,8 +1988,38 @@ export class InputComponent implements OnInit {
     const now = new Date()
     const pad = (value: number) => String(value).padStart(2, '0')
     const name = `voice-note-${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}.${extension}`
-    await this.addAttachmentFiles([new File([new Blob(chunks, { type })], name, { type })])
+    const file = new File([new Blob(chunks, { type })], name, { type })
+    await this.addAttachmentFiles([file])
     this.cd.detectChanges()
+    void this.transcribeRecording(file)
+  }
+
+  audioTranscribing = false
+
+  // Der Text kommt vom Whisper-Server, den ein Admin in den Einstellungen einrichtet.
+  // Verschlüsselte Notizen werden nie nach außen geschickt.
+  private async transcribeRecording(file: File) {
+    if (this.auth.isLocal || (this.isEditing && this.noteLock.isEncrypted(this.noteToEdit))) return
+    const generation = this.editorGeneration
+    try {
+      if (!(await this.auth.getTranscriptionSettings()).enabled) return
+      this.audioTranscribing = true
+      this.cd.detectChanges()
+      const text = await this.auth.transcribeAudio(file)
+      if (generation !== this.editorGeneration || !text) return
+      const body = this.activeBody()
+      if (!body) return
+      const line = document.createElement('div')
+      line.textContent = text
+      if (body.textContent?.trim()) body.append(line)
+      else body.replaceChildren(line)
+      this.onNoteBodyInput(body)
+    } catch (error: any) {
+      if (generation === this.editorGeneration) this.showAttachmentMessage(error?.error?.error || 'Could not transcribe the recording.')
+    } finally {
+      this.audioTranscribing = false
+      this.cd.detectChanges()
+    }
   }
 
   openAttachmentPicker(event?: Event) {

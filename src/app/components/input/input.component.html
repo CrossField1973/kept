@@ -821,6 +821,11 @@
 </ng-template>
 <!--* attachments template -->
 <ng-template #attachmentsTemplate>
+  @if (audioTranscribing) {
+    <div class="audio-recorder" role="status">
+      <span class="audio-recorder-label">{{ 'input.transcribing' | translate }}</span>
+    </div>
+  }
   @if (audioRecording) {
     <div class="audio-recorder" role="status">
       <span class="audio-recorder-dot" aria-hidden="true"></span>

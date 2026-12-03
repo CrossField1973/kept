@@ -349,6 +349,53 @@
     </div>
 
     <!-- ── Group: Security ──────────────────────────────────────────────── -->
+    @if (authService.isAdmin && !authService.isLocal) {
+      <div class="settings-group" [class.cat-hidden]="!showCategory('access')">
+        <h2 class="group-title color-green">
+          <span class="material-symbols-outlined">mic</span>
+          {{ 'settings.transcription' | translate }}
+        </h2>
+        <p class="section-desc">{{ 'settings.transcription_desc' | translate }}</p>
+        <div class="preferences-list">
+          <div class="preference-row">
+            <div class="preference-info">
+              <label class="preference-label" for="transcription-mode">{{ 'settings.transcription_source' | translate }}</label>
+            </div>
+            <select id="transcription-mode" [(ngModel)]="transcription.mode">
+              <option value="off">{{ 'settings.transcription_off' | translate }}</option>
+              <option value="server">{{ 'settings.transcription_server' | translate }}</option>
+              <option value="local" disabled>{{ 'settings.transcription_local' | translate }}</option>
+            </select>
+          </div>
+          @if (transcription.mode === 'server') {
+            <div class="preference-row">
+              <div class="preference-info">
+                <label class="preference-label" for="transcription-url">{{ 'settings.transcription_url' | translate }}</label>
+                <span class="preference-desc">{{ 'settings.transcription_url_desc' | translate }}</span>
+              </div>
+              <input id="transcription-url" type="url" [(ngModel)]="transcription.url" placeholder="http://192.168.178.171:8002" autocomplete="off">
+            </div>
+            <div class="preference-row">
+              <div class="preference-info">
+                <label class="preference-label" for="transcription-model">{{ 'settings.transcription_model' | translate }}</label>
+              </div>
+              <input id="transcription-model" type="text" [(ngModel)]="transcription.model" placeholder="whisper-1" autocomplete="off">
+            </div>
+            <div class="preference-row">
+              <div class="preference-info">
+                <label class="preference-label" for="transcription-language">{{ 'settings.transcription_language' | translate }}</label>
+                <span class="preference-desc">{{ 'settings.transcription_language_desc' | translate }}</span>
+              </div>
+              <input id="transcription-language" type="text" [(ngModel)]="transcription.language" placeholder="de" maxlength="8" autocomplete="off">
+            </div>
+          }
+        </div>
+        <div class="device-actions">
+          <button type="button" class="btn-primary" [disabled]="isSavingTranscription" (click)="saveTranscription()">{{ 'common.save' | translate }}</button>
+        </div>
+      </div>
+    }
+
     <div class="settings-group" [class.cat-hidden]="!showCategory('security')" *ngIf="!authService.isLocal">
       <h2 class="group-title color-green">
         <span class="material-symbols-outlined">security</span>
