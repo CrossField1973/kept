@@ -131,6 +131,32 @@ export class SettingsComponent implements OnInit, OnDestroy {
 
   // ── iOS Permissions ────────────────────────────────────────────────────
   isIos = isIosPlatform();
+
+  // Category of the settings page (?c=…). Without one, phones show the list.
+  category: string | null = null;
+
+  get permissionsCategoryVisible() {
+    return this.isIos || this.isAndroid || this.notificationPermissionsVisible;
+  }
+
+  get effectiveCategory(): string {
+    const visible = (key: string) => key === 'display' || key === 'data'
+      || (key === 'permissions' ? this.permissionsCategoryVisible : !this.authService.isLocal);
+    if (this.category && visible(this.category)) return this.category;
+    return 'display';
+  }
+
+  showCategory(key: string) {
+    return this.effectiveCategory === key;
+  }
+
+  openCategory(key: string) {
+    void this.router.navigate([], { relativeTo: this.route, queryParams: { c: key }, queryParamsHandling: 'merge' });
+  }
+
+  closeCategory() {
+    void this.router.navigate([], { relativeTo: this.route, queryParams: { c: null }, queryParamsHandling: 'merge' });
+  }
   isAndroid = isAndroidPlatform();
   androidSmartCaptureEnabled = androidSmartCaptureEnabled();
   legacyAndroidSmartCaptureVisible = isLegacyAndroidSmartCaptureDevice();
@@ -187,7 +213,11 @@ export class SettingsComponent implements OnInit, OnDestroy {
     public offlineSync: OfflineSyncService,
     private managedHosting: ManagedHostingService,
     public deviceMove: DeviceServerMoveService
-  ) {}
+  ) {
+    this.route.queryParamMap.subscribe(params => {
+      this.category = params.get('c')
+        || (params.get('oidc_link') ? 'security' : params.get('google') ? 'reminders' : params.get('move') ? 'data' : null);
+    });}
 
   managedHostingInfo: ManagedHostingInfo | null = null;
   managedStorageUsage: StorageUsage | null = null;

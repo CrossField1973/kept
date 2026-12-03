@@ -884,3 +884,68 @@ h1 { margin-bottom: 0; }
   height: 24px;
   width: 24px;
 }
+
+// Category navigation: the list on the left, the chosen category on the right.
+// On phones the list comes first, then the category as its own view.
+.cat-hidden { display: none !important; }
+
+.settings-layout {
+  align-items: start;
+  display: grid;
+  gap: 24px;
+  grid-template-columns: 240px minmax(0, 1fr);
+}
+
+.settings-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  position: sticky;
+  top: 16px;
+
+  button {
+    align-items: center;
+    background: none;
+    border: none;
+    border-radius: 12px;
+    color: inherit;
+    cursor: pointer;
+    display: flex;
+    font: inherit;
+    gap: 12px;
+    padding: 12px 14px;
+    text-align: left;
+
+    &:hover { background: rgba(128, 134, 139, 0.15); }
+    &.active { background: rgba(138, 180, 248, 0.2); font-weight: 500; }
+    &.danger .material-symbols-outlined:first-child { color: #d93025; }
+    > span:nth-child(2) { flex: 1; }
+    .nav-chevron { display: none; opacity: 0.6; }
+  }
+}
+
+.settings-back { display: none; }
+
+@media (max-width: 799px) {
+  .settings-layout { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .settings-nav {
+    position: static;
+    button .nav-chevron { display: inline-block; }
+    button.active { background: none; font-weight: inherit; }
+  }
+  .settings-layout.has-category .settings-nav { display: none; }
+  .settings-layout:not(.has-category) .settings-content { display: none; }
+  .settings-back {
+    align-items: center;
+    background: none;
+    border: none;
+    color: inherit;
+    cursor: pointer;
+    display: flex;
+    font: inherit;
+    font-weight: 500;
+    gap: 8px;
+    margin-bottom: 8px;
+    padding: 8px 0;
+  }
+}
