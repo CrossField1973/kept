@@ -285,6 +285,10 @@
                   <span class="material-symbols-outlined">download</span>
                 </button>
               </div>
+              @if (notesService.audioSource(notesService.audioKey(attachment)); as src) {
+                <audio class="attachment-audio" controls autoplay [appBlobSrc]="src"
+                  (mousedown)="$event.stopPropagation()" (click)="$event.stopPropagation()"></audio>
+              }
             }
           </div>
         }

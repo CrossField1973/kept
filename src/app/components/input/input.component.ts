@@ -2094,6 +2094,34 @@ export class InputComponent implements OnInit {
     }
   }
 
+  audioSource(item: NoteAttachmentI | File) {
+    return this.notesService.audioSource(this.notesService.audioKey(item as any))
+  }
+
+  isAudio(item: NoteAttachmentI | File) {
+    return this.notesService.isAudioAttachment(item as any)
+  }
+
+  async toggleAttachmentAudio(attachment: NoteAttachmentI) {
+    try {
+      await this.notesService.toggleAudio(this.notesService.audioKey(attachment), () => attachment.encrypted
+        ? this.encryptedFiles.decrypted(this.noteToEdit, attachment)
+        : this.notesService.fetchAttachmentBlob(attachment), attachment.originalName)
+    } catch (error: any) {
+      this.showAttachmentMessage(error?.error?.error || 'Could not play the recording.')
+    }
+  }
+
+  async togglePendingAudio(file: File, event?: Event) {
+    event?.preventDefault()
+    event?.stopPropagation()
+    try {
+      await this.notesService.toggleAudio(this.notesService.audioKey(file), async () => file, file.name)
+    } catch (error: any) {
+      this.showAttachmentMessage(error?.message || 'Could not play the recording.')
+    }
+  }
+
   canOpenAttachment(attachment: NoteAttachmentI) {
     return !!this.notesService.attachmentViewType(attachment)
   }
@@ -2101,6 +2129,11 @@ export class InputComponent implements OnInit {
   // Clicking an attachment opens files a browser can show in a new tab; the
   // download button and other file types still download (#184).
   async openAttachment(attachment: NoteAttachmentI, event?: Event) {
+    if (this.notesService.isAudioAttachment(attachment)) {
+      event?.preventDefault()
+      event?.stopPropagation()
+      return this.toggleAttachmentAudio(attachment)
+    }
     const type = this.notesService.attachmentViewType(attachment)
     if (!type) return this.downloadAttachment(attachment, event)
     event?.preventDefault()

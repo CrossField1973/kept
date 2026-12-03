@@ -850,9 +850,13 @@
             <span class="material-symbols-outlined">close</span>
           </button>
         </div>
+        @if (audioSource(attachment); as src) {
+          <audio class="attachment-audio" controls autoplay [appBlobSrc]="src" (click)="$event.stopPropagation()"></audio>
+        }
       }
       @for (file of pendingAttachmentFiles; track file.name + file.size + file.lastModified) {
-        <div class="attachment-card pending">
+        <div class="attachment-card pending" [attr.role]="isAudio(file) ? 'button' : null" [attr.tabindex]="isAudio(file) ? 0 : null"
+          (click)="isAudio(file) && togglePendingAudio(file, $event)">
           <span class="material-symbols-outlined attachment-type">{{attachmentIcon(file)}}</span>
           <span class="attachment-name">{{file.name}}</span>
           <span class="attachment-size">{{formatFileSize(file.size)}}</span>
@@ -861,6 +865,9 @@
             <span class="material-symbols-outlined">close</span>
           </button>
         </div>
+        @if (audioSource(file); as src) {
+          <audio class="attachment-audio" controls autoplay [appBlobSrc]="src" (click)="$event.stopPropagation()"></audio>
+        }
       }
       @if (isUploadingAttachment) {
         <div class="attachment-card pending">
