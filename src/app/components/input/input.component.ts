@@ -348,9 +348,16 @@ export class InputComponent implements OnInit {
     }
   }
 
-  notePhClick() {
+  // Auf Touchgeräten öffnet das Fokussieren die Tastatur: bestehende Notizen und
+  // Sprach-, Bild- oder Zeichennotizen sollen ohne Tastatur starten.
+  private coarsePointer() {
+    return typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches
+  }
+
+  notePhClick(focus = true) {
     this.toggleNoteVisibility(true)
-    if (this.isCbox.value) this.cboxPh?.nativeElement.focus()
+    if (!focus) { /* ohne Fokus öffnen */ }
+    else if (this.isCbox.value) this.cboxPh?.nativeElement.focus()
     else this.noteBody?.nativeElement.focus()
     if (!this.isEditing) {
       this.mobileNewNoteStarterDismissed = false
@@ -410,11 +417,11 @@ export class InputComponent implements OnInit {
     this.reset()
   }
 
-  openMobileComposer() {
+  openMobileComposer(focus = true) {
     if (this.isEditing) return
     this.mobileComposeMode = true
     this.lockBodyScroll()
-    this.notePhClick()
+    this.notePhClick(focus)
   }
 
   private async openWidgetComposer(request: WidgetCreateRequest) {
@@ -430,7 +437,7 @@ export class InputComponent implements OnInit {
       // or apply a phone-only fullscreen layout to the desktop composer.
       const desktop = Capacitor.getPlatform() === 'web' && !shouldUseFullscreenNoteEditor()
       if (desktop) this.notePhClick()
-      else this.openMobileComposer()
+      else this.openMobileComposer(request.type === 'plain' || request.type === 'checklist')
       this.mobileNewNoteStarterDismissed = true
       if (request.type === 'checklist') this.startMobileChecklist()
       else if (request.type === 'drawing') this.startMobileDrawing()
@@ -1829,7 +1836,7 @@ export class InputComponent implements OnInit {
   openImagePicker(event?: Event) {
     event?.preventDefault()
     event?.stopPropagation()
-    if (this.noteMain.nativeElement.hidden) this.notePhClick()
+    if (this.noteMain.nativeElement.hidden) this.notePhClick(!this.coarsePointer())
     this.rememberBodySelection()
     this.imageInput.nativeElement.click()
   }
@@ -2180,7 +2187,7 @@ export class InputComponent implements OnInit {
   openAttachmentPicker(event?: Event) {
     event?.preventDefault()
     event?.stopPropagation()
-    if (this.noteMain.nativeElement.hidden) this.notePhClick()
+    if (this.noteMain.nativeElement.hidden) this.notePhClick(!this.coarsePointer())
     this.attachmentInput.nativeElement.click()
   }
 
@@ -5089,7 +5096,7 @@ export class InputComponent implements OnInit {
     this.cancelCboxTextTouch()
     this.checklistModeUndo = []
     this.checklistModeRedo = []
-    this.notePhClick()
+    this.notePhClick(!this.coarsePointer())
     this.images = (note.images || []).map(image => ({ ...image, dataUrl: this.auth.authenticatedImageUrl(image.dataUrl) }))
     this.attachments = note.attachments || []
     this.isDrawingNote = this.images.some(image => image.id === 'drawing')

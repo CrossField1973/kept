@@ -159,7 +159,7 @@
         </div>
       </div>
     } @else {
-    <div #noteContainer class="note-container" [class.has-checklist]="isCbox.value" [class.has-note-pattern]="!!pattern" [style.background-image]="editorBackgroundImage()"
+    <div #noteContainer class="note-container" [class.has-checklist]="isCbox.value" [class.has-attachments]="attachments.length > 0 || pendingAttachmentFiles.length > 0" [class.has-note-pattern]="!!pattern" [style.background-image]="editorBackgroundImage()"
       [class.mobile-new-note-empty]="showMobileNewNoteStarters()" (click)="noteContainerClicked($event)">
       <!--? Mobile Top Bar -->
       <div class="mobile-top-bar">

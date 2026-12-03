@@ -356,10 +356,8 @@
     background: inherit;
     border-top: 1px solid rgba(255, 255, 255, 0.1);
     position: sticky;
-    // The visualViewport listener writes the soft-keyboard height into
-    // --keyboard-offset; lift the bar above the keyboard when one is open.
-    bottom: var(--keyboard-offset, 0px);
-    transition: bottom 0.18s ease-out;
+    // Der Editor selbst endet über der Tastatur (siehe .mobile-compose-mode), die Leiste klebt unten.
+    bottom: 0;
     z-index: 10;
 
     .left-icons {
@@ -1226,9 +1224,11 @@
     width: 100%;
     position: fixed;
     right: 0;
-    top: 0;
+    // Die Höhe folgt dem sichtbaren Bereich, damit die Bildschirmtastatur nichts verdeckt
+    // (der Wert kommt aus bindKeyboardOffset; ohne Tastatur ist es die volle Höhe).
+    top: var(--kept-viewport-offset-top, 0px);
     z-index: 1900;
-    height: 100dvh;
+    height: var(--kept-viewport-height, 100dvh);
     display: flex;
     flex-direction: column;
 
@@ -1270,6 +1270,13 @@
 
     .note-main .note-container.has-checklist .note-body {
       min-height: 46px;
+      padding-bottom: 12px;
+    }
+
+    // Mit Anhang (z. B. Sprachnotiz) folgt die Karte direkt auf den Text, damit sie
+    // bei geöffneter Tastatur nicht weit unten außerhalb des sichtbaren Bereichs liegt.
+    .note-main .note-container.has-attachments:not(.has-checklist) .note-body {
+      min-height: 96px;
       padding-bottom: 12px;
     }
 
