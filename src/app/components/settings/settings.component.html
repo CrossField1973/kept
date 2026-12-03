@@ -21,8 +21,49 @@
       }
     }
 
+    <div class="settings-layout" [class.has-category]="!!category">
+      <nav class="settings-nav" [attr.aria-label]="'common.settings' | translate">
+        <button type="button" [class.active]="effectiveCategory === 'display'" (click)="openCategory('display')">
+          <span class="material-symbols-outlined" aria-hidden="true">tune</span><span>{{ 'settings.display_editing' | translate }}</span>
+          <span class="material-symbols-outlined nav-chevron" aria-hidden="true">chevron_right</span>
+        </button>
+        @if (!authService.isLocal) {
+          <button type="button" [class.active]="effectiveCategory === 'reminders'" (click)="openCategory('reminders')">
+            <span class="material-symbols-outlined" aria-hidden="true">notifications</span><span>{{ 'settings.reminders_calendars' | translate }}</span>
+            <span class="material-symbols-outlined nav-chevron" aria-hidden="true">chevron_right</span>
+          </button>
+          <button type="button" [class.active]="effectiveCategory === 'security'" (click)="openCategory('security')">
+            <span class="material-symbols-outlined" aria-hidden="true">lock</span><span>{{ 'settings.security' | translate }}</span>
+            <span class="material-symbols-outlined nav-chevron" aria-hidden="true">chevron_right</span>
+          </button>
+          <button type="button" [class.active]="effectiveCategory === 'access'" (click)="openCategory('access')">
+            <span class="material-symbols-outlined" aria-hidden="true">hub</span><span>{{ 'settings.external_access' | translate }}</span>
+            <span class="material-symbols-outlined nav-chevron" aria-hidden="true">chevron_right</span>
+          </button>
+        }
+        <button type="button" [class.active]="effectiveCategory === 'data'" (click)="openCategory('data')">
+          <span class="material-symbols-outlined" aria-hidden="true">database</span><span>{{ 'settings.category_data' | translate }}</span>
+          <span class="material-symbols-outlined nav-chevron" aria-hidden="true">chevron_right</span>
+        </button>
+        @if (permissionsCategoryVisible) {
+          <button type="button" [class.active]="effectiveCategory === 'permissions'" (click)="openCategory('permissions')">
+            <span class="material-symbols-outlined" aria-hidden="true">verified_user</span><span>{{ 'settings.app_permissions' | translate }}</span>
+            <span class="material-symbols-outlined nav-chevron" aria-hidden="true">chevron_right</span>
+          </button>
+        }
+        @if (!authService.isLocal) {
+          <button type="button" class="danger" [class.active]="effectiveCategory === 'danger'" (click)="openCategory('danger')">
+            <span class="material-symbols-outlined" aria-hidden="true">warning</span><span>{{ 'settings.advanced' | translate }}</span>
+            <span class="material-symbols-outlined nav-chevron" aria-hidden="true">chevron_right</span>
+          </button>
+        }
+      </nav>
+      <div class="settings-content">
+        <button type="button" class="settings-back" (click)="closeCategory()">
+          <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>{{ 'common.settings' | translate }}
+        </button>
     @if (authService.workspace.canUseLocal && authService.isLocal) {
-      <div class="settings-group device-data">
+      <div class="settings-group device-data" [class.cat-hidden]="!showCategory('data')">
         <h2 class="group-title color-blue"><span class="material-symbols-outlined" aria-hidden="true">devices</span>{{ 'settings.notes_on_this_device' | translate }}</h2>
         <p class="section-desc">{{storageUsed}}</p>
         @if (authService.isLocal) {
@@ -89,7 +130,7 @@
     }
 
     @if (managedHostingInfo?.managed) {
-      <div class="settings-group">
+      <div class="settings-group" [class.cat-hidden]="!showCategory('data')">
         <h2 class="group-title color-blue"><span class="material-symbols-outlined" aria-hidden="true">cloud</span>{{(managedHostingInfo?.providerName) || ('settings.managed_hosting' | translate)}}</h2>
         <p class="section-desc">{{ 'settings.this_kept_server_is_hosted_and_kept_up_to_date_by_value0' | translate: { value0: ((managedHostingInfo?.providerName) || ('settings.your_hosting_provider' | translate)) } }}</p>
         @if (managedHostingInfo?.externalBackups) {
@@ -113,7 +154,7 @@
     }
 
     <!-- ── Group: Data & Migration ──────────────────────────────────────── -->
-    <div class="settings-group" *ngIf="!authService.isLocal">
+    <div class="settings-group" [class.cat-hidden]="!showCategory('data')" *ngIf="!authService.isLocal">
       <h2 class="group-title color-blue">
         <span class="material-symbols-outlined">cloud_download</span>
         {{ 'settings.data_migration' | translate }}
@@ -189,7 +230,7 @@
 
     </div>
 
-    <div class="settings-group" *ngIf="!authService.isLocal">
+    <div class="settings-group" [class.cat-hidden]="!showCategory('access')" *ngIf="!authService.isLocal">
       <h2 class="group-title color-green">
         <span class="material-symbols-outlined">hub</span>
         {{ 'settings.external_access' | translate }}
@@ -308,7 +349,7 @@
     </div>
 
     <!-- ── Group: Security ──────────────────────────────────────────────── -->
-    <div class="settings-group" *ngIf="!authService.isLocal">
+    <div class="settings-group" [class.cat-hidden]="!showCategory('security')" *ngIf="!authService.isLocal">
       <h2 class="group-title color-green">
         <span class="material-symbols-outlined">security</span>
         {{ 'settings.security' | translate }}
@@ -400,7 +441,7 @@
     </div>
 
     <!-- ── Group: Display & Editing ────────────────────────────────────── -->
-    <div class="settings-group">
+    <div class="settings-group" [class.cat-hidden]="!showCategory('display')">
       <h2 class="group-title color-blue">
         <span class="material-symbols-outlined">tune</span>
         {{ 'settings.display_editing' | translate }}
@@ -540,7 +581,7 @@
     </div>
 
     <!-- ── Group: Reminders & Calendars ─────────────────────────────────── -->
-    <div class="settings-group" *ngIf="!authService.isLocal">
+    <div class="settings-group" [class.cat-hidden]="!showCategory('reminders')" *ngIf="!authService.isLocal">
       <h2 class="group-title color-purple">
         <span class="material-symbols-outlined">calendar_month</span>
         {{ 'settings.reminders_calendars' | translate }}
@@ -739,7 +780,7 @@
 
     <!-- ── Group: Native App Permissions ──────────────────────────────────────── -->
     @if (isIos || isAndroid || notificationPermissionsVisible) {
-    <div class="settings-group permissions-group">
+    <div class="settings-group permissions-group" [class.cat-hidden]="!showCategory('permissions')">
       <h2 class="group-title color-blue">
         <span class="material-symbols-outlined">security</span>
         {{ 'settings.app_permissions' | translate }}
@@ -853,7 +894,7 @@
     }
 
     <!-- ── Group: Advanced ──────────────────────────────────────────────── -->
-    <div class="settings-group" *ngIf="!authService.isLocal">
+    <div class="settings-group" [class.cat-hidden]="!showCategory('danger')" *ngIf="!authService.isLocal">
       <h2 class="group-title color-red">
         <span class="material-symbols-outlined">warning</span>
         {{ 'settings.advanced' | translate }}
@@ -891,6 +932,8 @@
           </div>
         </form>
       </section>
+    </div>
+      </div>
     </div>
 
   </section>

@@ -1329,7 +1329,9 @@
     "main.create_text": "Text",
     "main.create_audio": "Voice note",
     "input.recording": "Recording …",
-    "input.stop_recording": "Stop and attach"
+    "input.stop_recording": "Stop and attach",
+    "settings.category_data": "Data & backup",
+    "sidenav.manage_users": "Manage users"
   },
   "android": {
     "clientcertificatepolicy.expired": "The {{name}} client certificate expired. Install a renewed certificate on this device, then choose it under Advanced connection settings.",

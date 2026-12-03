@@ -100,10 +100,14 @@
       <span class="pic trash" aria-hidden="true"></span>
       <span class="text">{{ 'common.trash' | translate }}</span>
     </div>
+    <div routerLinkActive="active" [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' }" routerLink="/settings" class="item" (click)="onNavItemClick()">
+      <span class="pic users" aria-hidden="true"></span>
+      <span class="text">{{ 'common.settings' | translate }}</span>
+    </div>
     @if (auth.isAdmin) {
       <div routerLinkActive="active" [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' }" routerLink="/users" class="item" (click)="onNavItemClick()">
-        <span class="pic users" aria-hidden="true"></span>
-        <span class="text">{{ 'sidenav.users_admin_settings' | translate }}</span>
+        <span class="pic manage-users" aria-hidden="true"></span>
+        <span class="text">{{ 'sidenav.manage_users' | translate }}</span>
       </div>
     }
     <div class="item mobile-only-item" (click)="toggleTheme()">
