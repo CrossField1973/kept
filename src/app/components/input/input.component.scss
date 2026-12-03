@@ -1721,10 +1721,4 @@
   50% { opacity: 0.35; }
 }
 
-.attachment-audio {
-  display: block;
-  height: 40px;
-  margin: 4px 0 8px;
-  max-width: 100%;
-  width: 100%;
-}
+app-audio-card { margin: 4px 0; }

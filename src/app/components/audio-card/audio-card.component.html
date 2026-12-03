@@ -1,0 +1,33 @@
+<div class="audio-card" [class.busy]="!!status" (click)="$event.stopPropagation()" (mousedown)="$event.stopPropagation()" (keydown)="$event.stopPropagation()">
+  <button type="button" class="audio-play" [disabled]="loading" (click)="toggle($event)"
+    [attr.aria-label]="(playing ? 'audio.pause' : 'audio.play') | translate">
+    <span class="material-symbols-outlined" aria-hidden="true">{{ loading ? 'hourglass_empty' : playing ? 'pause' : 'play_arrow' }}</span>
+  </button>
+  <div class="audio-body">
+    <div class="audio-label">{{ label }}</div>
+    <input class="audio-seek" type="range" min="0" step="0.1" [max]="duration || 1" [value]="current"
+      [disabled]="!duration" (input)="seek($event)" [attr.aria-label]="'audio.position' | translate">
+    <div class="audio-time">
+      @if (failed) { {{ 'audio.could_not_play' | translate }} }
+      @else { {{ format(current) }} / {{ duration ? format(duration) : '–:––' }}@if (status) { · {{ status }} } }
+    </div>
+  </div>
+  @if (canTranscribe && !status) {
+    <button type="button" class="audio-action" (click)="transcribe.emit($event)"
+      [attr.aria-label]="'audio.transcribe' | translate" [attr.title]="'audio.transcribe' | translate">
+      <span class="material-symbols-outlined" aria-hidden="true">subtitles</span>
+    </button>
+  }
+  @if (canDownload) {
+    <button type="button" class="audio-action" (click)="download.emit($event)"
+      [attr.aria-label]="'input.download_attachment' | translate" [attr.title]="'input.download_attachment' | translate">
+      <span class="material-symbols-outlined" aria-hidden="true">download</span>
+    </button>
+  }
+  @if (canRemove) {
+    <button type="button" class="audio-action" (click)="remove.emit($event)"
+      [attr.aria-label]="'accessibility.delete_attachment' | translate" [attr.title]="'accessibility.delete_attachment' | translate">
+      <span class="material-symbols-outlined" aria-hidden="true">close</span>
+    </button>
+  }
+</div>

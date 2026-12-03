@@ -1066,34 +1066,8 @@ export class NotesService {
   // Opening an attachment in a browser tab (#184). The native apps keep
   // downloading for now. Returns the type to show it as, or '' to download.
   // ── Audio direkt in der App abspielen ──────────────────────────────────
-  private readonly audioSources = new Map<string, string>();
-
   isAudioAttachment(attachment: { originalName?: string; name?: string }) {
     return /\.(webm|ogg|m4a|mp3|wav)$/i.test(attachment.originalName || attachment.name || '');
-  }
-
-  audioKey(attachment: { syncId?: string; id?: number; name?: string; size?: number; lastModified?: number }) {
-    return attachment.name !== undefined && attachment.size !== undefined
-      ? `file:${attachment.name}:${attachment.size}:${attachment.lastModified}`
-      : `attachment:${attachment.syncId || attachment.id}`;
-  }
-
-  audioSource(key: string): string | undefined {
-    return this.audioSources.get(key);
-  }
-
-  /** Blendet den Player ein (lädt die Datei) oder wieder aus. */
-  async toggleAudio(key: string, load: () => Promise<Blob>, fileName: string) {
-    const existing = this.audioSources.get(key);
-    if (existing) {
-      this.audioSources.delete(key);
-      URL.revokeObjectURL(existing);
-      return;
-    }
-    const blob = await load();
-    const type = attachmentMimeType(fileName, blob.type === 'application/octet-stream' ? '' : blob.type);
-    const url = URL.createObjectURL(new Blob([blob], { type }));
-    this.audioSources.set(key, url);
   }
 
   attachmentViewType(attachment: Pick<NoteAttachmentI, 'originalName'>) {

@@ -3600,22 +3600,6 @@ export class NotesComponent implements OnInit, OnDestroy, AfterViewChecked {
   // Clicking an attachment opens files a browser can show in a new tab; the
   // download button and other file types still download (#184).
   async openAttachment(attachment: NoteAttachmentI, event: Event, note?: NoteI) {
-    if (this.notesService.isAudioAttachment(attachment)) {
-      event.preventDefault()
-      event.stopPropagation()
-      try {
-        await this.notesService.toggleAudio(this.notesService.audioKey(attachment), async () => {
-          if (attachment.encrypted && note && this.noteLock.isEncrypted(note)) {
-            this.noteLock.rememberRows(note)
-            return this.encryptedFiles.decrypted(note, attachment)
-          }
-          return this.notesService.fetchAttachmentBlob(attachment)
-        }, attachment.originalName)
-      } catch (error: any) {
-        this.showMessage(error?.error?.error || 'Could not play the recording.')
-      }
-      return
-    }
     const type = this.notesService.attachmentViewType(attachment)
     if (!type) return this.downloadAttachment(attachment, event, note)
     event.preventDefault()

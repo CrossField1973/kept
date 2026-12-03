@@ -2000,12 +2000,21 @@ export class InputComponent implements OnInit {
 
   // Der Text kommt vom Whisper-Server, den ein Admin in den Einstellungen einrichtet.
   // Verschlüsselte Notizen werden nie nach außen geschickt.
-  private async transcribeRecording(file: File) {
+  // Die Transkription läuft unabhängig vom Editor weiter: Ist die Notiz inzwischen geschlossen,
+  // wird der Text direkt an die gespeicherte Notiz angehängt.
+  transcribingName = ''
+
+  private async transcribeRecording(file: File, manual = false) {
     if (this.auth.isLocal || (this.isEditing && this.noteLock.isEncrypted(this.noteToEdit))) return
+    if (this.transcribingName) return
     const generation = this.editorGeneration
     try {
       const settings = await this.auth.getTranscriptionSettings()
-      if (!settings.enabled) return
+      if (!settings.enabled) {
+        if (manual) this.showAttachmentMessage('Transcription is not set up on this server.')
+        return
+      }
+      this.transcribingName = file.name
       this.audioTranscribing = true
       this.audioTranscribeProgress = null
       this.cd.detectChanges()
@@ -2015,20 +2024,71 @@ export class InputComponent implements OnInit {
             this.cd.detectChanges()
           })
         : await this.auth.transcribeAudio(file)
-      if (generation !== this.editorGeneration || !text) return
-      const body = this.activeBody()
-      if (!body) return
-      const line = document.createElement('div')
-      line.textContent = text
-      if (body.textContent?.trim()) body.append(line)
-      else body.replaceChildren(line)
-      this.onNoteBodyInput(body)
+      if (!text) {
+        if (manual) this.showAttachmentMessage('No speech was recognised in the recording.')
+        return
+      }
+      if (generation === this.editorGeneration) this.appendTranscriptToEditor(text)
+      else await this.appendTranscriptToSavedNote(file.name, text)
     } catch (error: any) {
-      if (generation === this.editorGeneration) this.showAttachmentMessage(error?.error?.error || 'Could not transcribe the recording.')
+      const message = error?.error?.error || error?.message || 'Could not transcribe the recording.'
+      if (generation === this.editorGeneration) this.showAttachmentMessage(message)
+      else (window as any).Snackbar?.show({ pos: 'bottom-left', text: message, duration: 5000 })
     } finally {
+      this.transcribingName = ''
       this.audioTranscribing = false
       this.cd.detectChanges()
     }
+  }
+
+  private appendTranscriptToEditor(text: string) {
+    const body = this.activeBody()
+    if (!body) return
+    const line = document.createElement('div')
+    line.textContent = text
+    if (body.textContent?.trim()) body.append(line)
+    else body.replaceChildren(line)
+    this.onNoteBodyInput(body)
+  }
+
+  private async appendTranscriptToSavedNote(fileName: string, text: string) {
+    const known = this.notesService.notesList$.value?.find(note => note.attachments?.some(attachment => attachment.originalName === fileName))
+    if (!known?.id) {
+      (window as any).Snackbar?.show({ pos: 'bottom-left', text: uiText('input.transcript_not_attached'), duration: 6000 })
+      return
+    }
+    const note = await this.notesService.get(known.id)
+    const line = document.createElement('div')
+    line.textContent = text
+    await this.notesService.update({ ...note, noteBody: `${note.noteBody || ''}${line.outerHTML}` }, known.id)
+    ;(window as any).Snackbar?.show({ pos: 'bottom-left', text: uiText('input.transcript_added'), duration: 4000 })
+  }
+
+  transcribeStatus(name: string) {
+    if (!this.transcribingName || this.transcribingName !== name) return ''
+    return this.audioTranscribeProgress === null
+      ? uiText('input.transcribing')
+      : `${uiText('input.loading_speech_model')} ${this.audioTranscribeProgress} %`
+  }
+
+  async transcribeAttachment(attachment: NoteAttachmentI, event?: Event) {
+    event?.stopPropagation()
+    try {
+      const blob = await this.loadAudio(attachment)
+      await this.transcribeRecording(new File([blob], attachment.originalName, { type: blob.type }), true)
+    } catch (error: any) {
+      this.showAttachmentMessage(error?.error?.error || 'Could not read the recording.')
+    }
+  }
+
+  async transcribeFile(file: File, event?: Event) {
+    event?.stopPropagation()
+    await this.transcribeRecording(file, true)
+  }
+
+  audioLabel(when?: string | number) {
+    const date = when ? new Date(when) : new Date()
+    return `${uiText('audio.voice_note')} · ${date.toLocaleString(uiLocale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}`
   }
 
   openAttachmentPicker(event?: Event) {
@@ -2133,32 +2193,16 @@ export class InputComponent implements OnInit {
     }
   }
 
-  audioSource(item: NoteAttachmentI | File) {
-    return this.notesService.audioSource(this.notesService.audioKey(item as any))
-  }
-
   isAudio(item: NoteAttachmentI | File) {
     return this.notesService.isAudioAttachment(item as any)
   }
 
-  async toggleAttachmentAudio(attachment: NoteAttachmentI) {
-    try {
-      await this.notesService.toggleAudio(this.notesService.audioKey(attachment), () => attachment.encrypted
-        ? this.encryptedFiles.decrypted(this.noteToEdit, attachment)
-        : this.notesService.fetchAttachmentBlob(attachment), attachment.originalName)
-    } catch (error: any) {
-      this.showAttachmentMessage(error?.error?.error || 'Could not play the recording.')
-    }
-  }
-
-  async togglePendingAudio(file: File, event?: Event) {
-    event?.preventDefault()
-    event?.stopPropagation()
-    try {
-      await this.notesService.toggleAudio(this.notesService.audioKey(file), async () => file, file.name)
-    } catch (error: any) {
-      this.showAttachmentMessage(error?.message || 'Could not play the recording.')
-    }
+  // Stabile Funktion für die Audio-Karte: lädt die Aufnahme erst beim Abspielen.
+  readonly loadAudio = async (item: NoteAttachmentI | File): Promise<Blob> => {
+    if (item instanceof File) return item
+    return item.encrypted
+      ? await this.encryptedFiles.decrypted(this.noteToEdit, item)
+      : await this.notesService.fetchAttachmentBlob(item)
   }
 
   canOpenAttachment(attachment: NoteAttachmentI) {
@@ -2168,11 +2212,6 @@ export class InputComponent implements OnInit {
   // Clicking an attachment opens files a browser can show in a new tab; the
   // download button and other file types still download (#184).
   async openAttachment(attachment: NoteAttachmentI, event?: Event) {
-    if (this.notesService.isAudioAttachment(attachment)) {
-      event?.preventDefault()
-      event?.stopPropagation()
-      return this.toggleAttachmentAudio(attachment)
-    }
     const type = this.notesService.attachmentViewType(attachment)
     if (!type) return this.downloadAttachment(attachment, event)
     event?.preventDefault()

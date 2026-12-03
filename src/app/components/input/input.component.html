@@ -821,11 +821,6 @@
 </ng-template>
 <!--* attachments template -->
 <ng-template #attachmentsTemplate>
-  @if (audioTranscribing) {
-    <div class="audio-recorder" role="status">
-      <span class="audio-recorder-label">{{ (audioTranscribeProgress === null ? 'input.transcribing' : 'input.loading_speech_model') | translate }}@if (audioTranscribeProgress !== null) { {{ audioTranscribeProgress }} % }</span>
-    </div>
-  }
   @if (audioRecording) {
     <div class="audio-recorder" role="status">
       <span class="audio-recorder-dot" aria-hidden="true"></span>
@@ -838,6 +833,12 @@
   @if (attachments.length || pendingAttachmentFiles.length || isUploadingAttachment) {
     <div class="attachments-list">
       @for (attachment of attachments; track attachment.syncId || attachment.id) {
+        @if (isAudio(attachment)) {
+          <app-audio-card [label]="audioLabel(attachment.uploadedAt)" [fileName]="attachment.originalName"
+            [source]="attachment" [loader]="loadAudio" [status]="transcribeStatus(attachment.originalName)"
+            (download)="downloadAttachment(attachment, $event)" (remove)="deleteAttachment(attachment, $event)"
+            (transcribe)="transcribeAttachment(attachment, $event)"></app-audio-card>
+        } @else {
         <div class="attachment-card" role="button" tabindex="0"
           [attr.title]="canOpenAttachment(attachment) ? ('input.open_attachment' | translate) : null"
           (click)="openAttachment(attachment, $event)"
@@ -855,13 +856,15 @@
             <span class="material-symbols-outlined">close</span>
           </button>
         </div>
-        @if (audioSource(attachment); as src) {
-          <audio class="attachment-audio" controls autoplay [appBlobSrc]="src" (click)="$event.stopPropagation()"></audio>
         }
       }
       @for (file of pendingAttachmentFiles; track file.name + file.size + file.lastModified) {
-        <div class="attachment-card pending" [attr.role]="isAudio(file) ? 'button' : null" [attr.tabindex]="isAudio(file) ? 0 : null"
-          (click)="isAudio(file) && togglePendingAudio(file, $event)">
+        @if (isAudio(file)) {
+          <app-audio-card [label]="audioLabel(file.lastModified)" [fileName]="file.name" [source]="file" [loader]="loadAudio"
+            [status]="transcribeStatus(file.name)" (remove)="removePendingAttachment(file, $event)"
+            (transcribe)="transcribeFile(file, $event)" [canDownload]="false"></app-audio-card>
+        } @else {
+        <div class="attachment-card pending">
           <span class="material-symbols-outlined attachment-type">{{attachmentIcon(file)}}</span>
           <span class="attachment-name">{{file.name}}</span>
           <span class="attachment-size">{{formatFileSize(file.size)}}</span>
@@ -870,8 +873,6 @@
             <span class="material-symbols-outlined">close</span>
           </button>
         </div>
-        @if (audioSource(file); as src) {
-          <audio class="attachment-audio" controls autoplay [appBlobSrc]="src" (click)="$event.stopPropagation()"></audio>
         }
       }
       @if (isUploadingAttachment) {

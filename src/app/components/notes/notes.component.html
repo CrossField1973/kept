@@ -271,6 +271,13 @@
         @if (!lockedHidden && cardAttachments(note).length) {
           <div class="attachments-list min">
             @for (attachment of cardAttachments(note); track attachment.syncId || attachment.id) {
+              @if (notesService.isAudioAttachment(attachment)) {
+                <!-- Übersicht: nur ein Hinweis, nicht anklickbar; ein Klick öffnet die Notiz. Abspielen im Editor. -->
+                <div class="audio-chip" aria-hidden="true">
+                  <span class="material-symbols-outlined">mic</span>
+                  <span>{{ 'audio.voice_note' | translate }}</span>
+                </div>
+              } @else {
               <div class="attachment-card min" role="button" tabindex="0"
                 (mousedown)="$event.stopPropagation()"
                 [attr.title]="canOpenAttachment(attachment) ? ('input.open_attachment' | translate) : null"
@@ -285,9 +292,6 @@
                   <span class="material-symbols-outlined">download</span>
                 </button>
               </div>
-              @if (notesService.audioSource(notesService.audioKey(attachment)); as src) {
-                <audio class="attachment-audio" controls autoplay [appBlobSrc]="src"
-                  (mousedown)="$event.stopPropagation()" (click)="$event.stopPropagation()"></audio>
               }
             }
           </div>

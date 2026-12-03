@@ -1,4 +1,4 @@
-import { BlobAudioSrcDirective } from './directives/blob-audio-src.directive';
+import { AudioCardComponent } from './components/audio-card/audio-card.component';
 import { CodeBlocksDirective } from './components/code-blocks/code-blocks.directive';
 import { NotePreviewDirective } from './components/notes/note-preview.directive';
 import { NotePreviewImagesComponent } from './components/notes/note-preview-images.component';
@@ -53,7 +53,7 @@ import { UiTextPipe, UiPluralPipe, UiDatePipe } from './i18n/ui-text.pipe';
         NotesComponent,
         NotePreviewDirective,
         CodeBlocksDirective,
-        BlobAudioSrcDirective,
+        AudioCardComponent,
         NotePreviewImagesComponent,
         InputComponent,
         LocationMapPickerComponent,

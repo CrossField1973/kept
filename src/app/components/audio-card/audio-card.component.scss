@@ -1,0 +1,79 @@
+:host {
+  display: block;
+  font-family: "Google Sans", Roboto, Arial, sans-serif;
+}
+
+.audio-card {
+  align-items: center;
+  background: rgba(128, 134, 139, 0.14);
+  border-radius: 14px;
+  color: inherit;
+  display: flex;
+  gap: 8px;
+  padding: 8px 8px 8px 10px;
+
+  &.busy { background: rgba(138, 180, 248, 0.18); }
+}
+
+.audio-play {
+  align-items: center;
+  background: #1a73e8;
+  border: none;
+  border-radius: 50%;
+  color: #fff;
+  cursor: pointer;
+  display: inline-flex;
+  flex: none;
+  height: 40px;
+  justify-content: center;
+  width: 40px;
+
+  &:disabled { opacity: 0.6; cursor: default; }
+}
+
+.audio-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.audio-label {
+  font-size: 13px;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.audio-seek {
+  accent-color: #1a73e8;
+  height: 16px;
+  margin: 0;
+  width: 100%;
+}
+
+.audio-time {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+
+.audio-action {
+  align-items: center;
+  background: none;
+  border: none;
+  border-radius: 50%;
+  color: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  flex: none;
+  height: 36px;
+  justify-content: center;
+  opacity: 0.75;
+  width: 36px;
+
+  &:hover { background: rgba(128, 134, 139, 0.2); opacity: 1; }
+  .material-symbols-outlined { font-size: 22px; }
+}

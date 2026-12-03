@@ -1351,7 +1351,15 @@
     "settings.transcription_model_tiny": "Tiny (about 40 MB, fastest)",
     "settings.transcription_model_base": "Base (about 75 MB, balanced)",
     "settings.transcription_model_small": "Small (about 250 MB, most accurate)",
-    "input.loading_speech_model": "Loading speech model"
+    "input.loading_speech_model": "Loading speech model",
+    "audio.voice_note": "Voice note",
+    "audio.play": "Play",
+    "audio.pause": "Pause",
+    "audio.position": "Playback position",
+    "audio.transcribe": "Transcribe",
+    "audio.could_not_play": "Could not play the recording",
+    "input.transcript_added": "Transcript added to the note.",
+    "input.transcript_not_attached": "The transcript is ready but the note is not saved yet. Open the note and choose Transcribe."
   },
   "android": {
     "clientcertificatepolicy.expired": "The {{name}} client certificate expired. Install a renewed certificate on this device, then choose it under Advanced connection settings.",
