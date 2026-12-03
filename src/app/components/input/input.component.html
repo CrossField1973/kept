@@ -823,7 +823,7 @@
 <ng-template #attachmentsTemplate>
   @if (audioTranscribing) {
     <div class="audio-recorder" role="status">
-      <span class="audio-recorder-label">{{ 'input.transcribing' | translate }}</span>
+      <span class="audio-recorder-label">{{ (audioTranscribeProgress === null ? 'input.transcribing' : 'input.loading_speech_model') | translate }}@if (audioTranscribeProgress !== null) { {{ audioTranscribeProgress }} % }</span>
     </div>
   }
   @if (audioRecording) {

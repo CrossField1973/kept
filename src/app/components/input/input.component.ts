@@ -14,6 +14,7 @@ import { noteAppearance, notePatternImage, validNotePattern } from '../../utils/
 import { drawingHasTransparency } from '../../utils/drawing-background';
 import { bgImages, bgColors } from 'src/app/interfaces/tooltip';
 import { SharedService, type WidgetCreateRequest } from 'src/app/services/shared.service';
+import { LocalTranscriptionService } from 'src/app/services/local-transcription.service';
 import { BehaviorSubject, Subscription, Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 import { LabelI } from 'src/app/interfaces/labels';
@@ -70,7 +71,7 @@ export class InputComponent implements OnInit {
     return isNativePhonePlatform();
   }
 
-  constructor(private cd: ChangeDetectorRef, public Shared: SharedService, public auth: AuthService, private notesService: NotesService, private push: PushNotificationService, private reminderService: ReminderService, public keptPlugins: KeptPluginsService, private savedPlacesService: LocationSavedPlacesService, private zone: NgZone, private router: Router, public noteLock: NoteLockService, public preferences: UserPreferencesService, private hostElement: ElementRef<HTMLElement>, private codeHighlight: CodeHighlightService, private encryptedFiles: EncryptedFilesService) { }
+  constructor(private cd: ChangeDetectorRef, public Shared: SharedService, public auth: AuthService, private notesService: NotesService, private push: PushNotificationService, private reminderService: ReminderService, public keptPlugins: KeptPluginsService, private savedPlacesService: LocationSavedPlacesService, private zone: NgZone, private router: Router, public noteLock: NoteLockService, public preferences: UserPreferencesService, private hostElement: ElementRef<HTMLElement>, private codeHighlight: CodeHighlightService, private encryptedFiles: EncryptedFilesService, private localTranscription: LocalTranscriptionService) { }
 
   @ViewChild("main") main!: ElementRef<HTMLDivElement>
   //? Placeholder  ----------------------------------------------------
@@ -1995,6 +1996,7 @@ export class InputComponent implements OnInit {
   }
 
   audioTranscribing = false
+  audioTranscribeProgress: number | null = null
 
   // Der Text kommt vom Whisper-Server, den ein Admin in den Einstellungen einrichtet.
   // Verschlüsselte Notizen werden nie nach außen geschickt.
@@ -2002,10 +2004,17 @@ export class InputComponent implements OnInit {
     if (this.auth.isLocal || (this.isEditing && this.noteLock.isEncrypted(this.noteToEdit))) return
     const generation = this.editorGeneration
     try {
-      if (!(await this.auth.getTranscriptionSettings()).enabled) return
+      const settings = await this.auth.getTranscriptionSettings()
+      if (!settings.enabled) return
       this.audioTranscribing = true
+      this.audioTranscribeProgress = null
       this.cd.detectChanges()
-      const text = await this.auth.transcribeAudio(file)
+      const text = settings.mode === 'local'
+        ? await this.localTranscription.transcribe(file, settings.localModel || 'base', settings.language || '', progress => {
+            this.audioTranscribeProgress = progress
+            this.cd.detectChanges()
+          })
+        : await this.auth.transcribeAudio(file)
       if (generation !== this.editorGeneration || !text) return
       const body = this.activeBody()
       if (!body) return

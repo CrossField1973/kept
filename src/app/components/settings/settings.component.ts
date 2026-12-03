@@ -136,22 +136,21 @@ export class SettingsComponent implements OnInit, OnDestroy {
   category: string | null = null;
 
   // Transkription von Sprachnotizen (nur Admin, Server-weit)
-  transcription = { mode: 'off' as 'off' | 'server' | 'local', url: '', model: 'whisper-1', language: '' };
+  transcription = { mode: 'off' as 'off' | 'server' | 'local', url: '', model: 'whisper-1', language: '', localModel: 'base' as 'tiny' | 'base' | 'small' };
   isSavingTranscription = false;
 
   async loadTranscription() {
     if (!this.authService.isAdmin || this.authService.isLocal) return;
     try {
       const saved = await this.authService.getTranscriptionSettings();
-      this.transcription = { mode: saved.mode || 'off', url: saved.url || '', model: saved.model || 'whisper-1', language: saved.language || '' };
+      this.transcription = { mode: saved.mode || 'off', url: saved.url || '', model: saved.model || 'whisper-1', language: saved.language || '', localModel: saved.localModel || 'base' };
     } catch {}
   }
 
   async saveTranscription() {
     this.isSavingTranscription = true; this.error = ''; this.success = '';
     try {
-      const mode = this.transcription.mode === 'server' ? 'server' : 'off';
-      await this.authService.saveTranscriptionSettings({ ...this.transcription, mode });
+      await this.authService.saveTranscriptionSettings(this.transcription);
       this.success = uiText('settings.transcription_saved');
     } catch (error: any) {
       this.error = error?.error?.error || uiText('settings.transcription_save_failed');

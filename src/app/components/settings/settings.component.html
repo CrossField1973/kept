@@ -364,9 +364,29 @@
             <select id="transcription-mode" [(ngModel)]="transcription.mode">
               <option value="off">{{ 'settings.transcription_off' | translate }}</option>
               <option value="server">{{ 'settings.transcription_server' | translate }}</option>
-              <option value="local" disabled>{{ 'settings.transcription_local' | translate }}</option>
+              <option value="local">{{ 'settings.transcription_local' | translate }}</option>
             </select>
           </div>
+          @if (transcription.mode === 'local') {
+            <div class="preference-row">
+              <div class="preference-info">
+                <label class="preference-label" for="transcription-local-model">{{ 'settings.transcription_local_model' | translate }}</label>
+                <span class="preference-desc">{{ 'settings.transcription_local_model_desc' | translate }}</span>
+              </div>
+              <select id="transcription-local-model" [(ngModel)]="transcription.localModel">
+                <option value="tiny">{{ 'settings.transcription_model_tiny' | translate }}</option>
+                <option value="base">{{ 'settings.transcription_model_base' | translate }}</option>
+                <option value="small">{{ 'settings.transcription_model_small' | translate }}</option>
+              </select>
+            </div>
+            <div class="preference-row">
+              <div class="preference-info">
+                <label class="preference-label" for="transcription-language-local">{{ 'settings.transcription_language' | translate }}</label>
+                <span class="preference-desc">{{ 'settings.transcription_language_desc' | translate }}</span>
+              </div>
+              <input id="transcription-language-local" type="text" [(ngModel)]="transcription.language" placeholder="de" maxlength="8" autocomplete="off">
+            </div>
+          }
           @if (transcription.mode === 'server') {
             <div class="preference-row">
               <div class="preference-info">

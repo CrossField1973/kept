@@ -1337,7 +1337,7 @@
     "settings.transcription_source": "Source",
     "settings.transcription_off": "Off",
     "settings.transcription_server": "Own Whisper server",
-    "settings.transcription_local": "Model on this device (coming later)",
+    "settings.transcription_local": "Model on this device",
     "settings.transcription_url": "Server address",
     "settings.transcription_url_desc": "OpenAI-compatible endpoint, for example http://192.168.178.171:8002",
     "settings.transcription_model": "Model name",
@@ -1345,7 +1345,13 @@
     "settings.transcription_language_desc": "Language code such as de or en. Leave empty to detect it automatically.",
     "settings.transcription_saved": "Transcription settings saved.",
     "settings.transcription_save_failed": "Could not save the transcription settings.",
-    "input.transcribing": "Transcribing …"
+    "input.transcribing": "Transcribing …",
+    "settings.transcription_local_model": "Speech model",
+    "settings.transcription_local_model_desc": "Downloaded once from Hugging Face by each device that records, then kept in the browser. The recording never leaves the device.",
+    "settings.transcription_model_tiny": "Tiny (about 40 MB, fastest)",
+    "settings.transcription_model_base": "Base (about 75 MB, balanced)",
+    "settings.transcription_model_small": "Small (about 250 MB, most accurate)",
+    "input.loading_speech_model": "Loading speech model"
   },
   "android": {
     "clientcertificatepolicy.expired": "The {{name}} client certificate expired. Install a renewed certificate on this device, then choose it under Advanced connection settings.",

@@ -55,7 +55,7 @@ try {
 
     // H1: the snackbar is bundled, works, and no CDN script is requested.
     const csp = (await (await fetch(fixture.origin)).headers.get('content-security-policy')) || '';
-    assert.match(csp, /script-src 'self';/);
+    assert.match(csp, /script-src 'self' 'wasm-unsafe-eval';/);
     assert.doesNotMatch(csp, /jsdelivr/);
     assert.equal(await page.evaluate(() => typeof window.Snackbar?.show), 'function');
     await page.evaluate(() => window.Snackbar.show({ text: '<img src=x onerror="window.__xss=1">Saved', duration: 0 }));

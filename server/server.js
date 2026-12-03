@@ -4913,8 +4913,9 @@ const transcriptionUpload = multer({
 async function transcriptionConfig() {
   const mode = await getAppSetting('transcriptionMode', 'off');
   return {
-    mode: mode === 'server' ? 'server' : 'off',
+    mode: ['server', 'local'].includes(mode) ? mode : 'off',
     url: await getAppSetting('transcriptionUrl', ''),
+    localModel: ['tiny', 'base', 'small'].includes(await getAppSetting('transcriptionLocalModel', 'base')) ? await getAppSetting('transcriptionLocalModel', 'base') : 'base',
     model: await getAppSetting('transcriptionModel', 'whisper-1'),
     language: await getAppSetting('transcriptionLanguage', '')
   };
@@ -4931,20 +4932,25 @@ function normalizeTranscriptionUrl(value) {
 
 app.get('/api/settings/transcription', requireAuth, asyncRoute(async (req, res) => {
   const config = await transcriptionConfig();
-  const enabled = config.mode === 'server' && !!config.url;
-  if (req.user.role !== 'admin') return res.json({ enabled });
+  const enabled = config.mode === 'local' || (config.mode === 'server' && !!config.url);
+  // Everyone needs the on-device settings; the server address stays admin-only.
+  if (req.user.role !== 'admin') return res.json({ enabled, mode: config.mode, localModel: config.localModel, language: config.language });
   res.json({ enabled, ...config });
 }));
 
 app.patch('/api/settings/transcription', requireAuth, requireAdmin, asyncRoute(async (req, res) => {
   const body = req.body || {};
-  if (body.mode !== undefined && !['off', 'server'].includes(body.mode)) return res.status(400).json({ error: 'Unknown transcription mode.' });
+  if (body.mode !== undefined && !['off', 'server', 'local'].includes(body.mode)) return res.status(400).json({ error: 'Unknown transcription mode.' });
   if (body.url !== undefined) {
     const url = normalizeTranscriptionUrl(body.url);
     if (url === null) return res.status(400).json({ error: 'Enter a valid http:// or https:// address without a query string.' });
     await setAppSetting('transcriptionUrl', url);
   }
   if (body.mode !== undefined) await setAppSetting('transcriptionMode', body.mode);
+  if (body.localModel !== undefined) {
+    if (!['tiny', 'base', 'small'].includes(body.localModel)) return res.status(400).json({ error: 'Unknown speech model.' });
+    await setAppSetting('transcriptionLocalModel', body.localModel);
+  }
   if (body.model !== undefined) await setAppSetting('transcriptionModel', String(body.model).trim().slice(0, 100) || 'whisper-1');
   if (body.language !== undefined) {
     const language = String(body.language).trim().toLowerCase();
@@ -4956,7 +4962,7 @@ app.patch('/api/settings/transcription', requireAuth, requireAdmin, asyncRoute(a
     await setAppSetting('transcriptionMode', 'off');
     return res.status(400).json({ error: 'Enter the address of the transcription server first.' });
   }
-  res.json({ enabled: config.mode === 'server' && !!config.url, ...config });
+  res.json({ enabled: config.mode === 'local' || (config.mode === 'server' && !!config.url), ...config });
 }));
 
 app.post('/api/transcribe', requireAuth, transcriptionUpload.single('file'), asyncRoute(async (req, res) => {
@@ -9735,7 +9741,8 @@ app.post('/api/import/google-takeout', requireAuth, importLimiter, allowLargeUpl
 
 if (fs.existsSync(staticDir)) {
   // Every app script is bundled; no third-party script origin is trusted.
-  const appCsp = "script-src 'self'; script-src-attr 'none'; object-src 'none'; base-uri 'self'";
+  // 'wasm-unsafe-eval' only allows WebAssembly (the on-device speech model); it does not allow eval().
+  const appCsp = "script-src 'self' 'wasm-unsafe-eval'; script-src-attr 'none'; object-src 'none'; base-uri 'self'";
   app.use(express.static(staticDir, { setHeaders: (res, filename) => {
     if (filename.endsWith('.html')) res.setHeader('Content-Security-Policy', appCsp);
   } }));

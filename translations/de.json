@@ -1270,7 +1270,7 @@
     "settings.transcription_source": "Quelle",
     "settings.transcription_off": "Aus",
     "settings.transcription_server": "Eigener Whisper-Server",
-    "settings.transcription_local": "Modell auf diesem Gerät (folgt später)",
+    "settings.transcription_local": "Modell auf diesem Gerät",
     "settings.transcription_url": "Serveradresse",
     "settings.transcription_url_desc": "OpenAI-kompatibler Endpunkt, zum Beispiel http://192.168.178.171:8002",
     "settings.transcription_model": "Modellname",
@@ -1278,7 +1278,13 @@
     "settings.transcription_language_desc": "Sprachcode wie de oder en. Leer lassen für automatische Erkennung.",
     "settings.transcription_saved": "Transkriptions-Einstellungen gespeichert.",
     "settings.transcription_save_failed": "Die Transkriptions-Einstellungen konnten nicht gespeichert werden.",
-    "input.transcribing": "Transkribiere …"
+    "input.transcribing": "Transkribiere …",
+    "settings.transcription_local_model": "Sprachmodell",
+    "settings.transcription_local_model_desc": "Wird von jedem aufnehmenden Gerät einmal bei Hugging Face geladen und im Browser behalten. Die Aufnahme verlässt das Gerät nicht.",
+    "settings.transcription_model_tiny": "Tiny (etwa 40 MB, am schnellsten)",
+    "settings.transcription_model_base": "Base (etwa 75 MB, ausgewogen)",
+    "settings.transcription_model_small": "Small (etwa 250 MB, am genauesten)",
+    "input.loading_speech_model": "Lade Sprachmodell"
   },
   "android": {
     "clientcertificatepolicy.expired": "Das Clientzertifikat {{name}} ist abgelaufen. Installiere auf diesem Gerät ein erneuertes Zertifikat und wähle es anschließend unter „Erweiterte Verbindungseinstellungen“ aus.",

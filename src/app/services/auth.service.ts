@@ -74,8 +74,9 @@ export interface OidcLinkStatus {
 
 export interface TranscriptionSettings {
   enabled: boolean;
-  mode?: 'off' | 'server';
+  mode?: 'off' | 'server' | 'local';
   url?: string;
+  localModel?: 'tiny' | 'base' | 'small';
   model?: string;
   language?: string;
 }
@@ -836,7 +837,7 @@ export class AuthService implements OnDestroy {
     ));
   }
 
-  async saveTranscriptionSettings(settings: Partial<Pick<TranscriptionSettings, 'mode' | 'url' | 'model' | 'language'>>) {
+  async saveTranscriptionSettings(settings: Partial<Pick<TranscriptionSettings, 'mode' | 'url' | 'model' | 'language' | 'localModel'>>) {
     return await firstValueFrom(this.http.patch<TranscriptionSettings>(
       `${this.apiUrl}/settings/transcription`, settings, { headers: this.authHeaders() }
     ));

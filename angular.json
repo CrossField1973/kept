@@ -36,6 +36,16 @@
                 "output": "assets/vendor/heic-to/"
               },
               {
+                "glob": "ort-wasm-simd-threaded{,.asyncify}.{mjs,wasm}",
+                "input": "node_modules/onnxruntime-web/dist",
+                "output": "assets/vendor/onnxruntime/"
+              },
+              {
+                "glob": "LICENSE",
+                "input": "node_modules/onnxruntime-web",
+                "output": "assets/vendor/onnxruntime/"
+              },
+              {
                 "glob": "LICENSE",
                 "input": "node_modules/heic-to",
                 "output": "assets/vendor/heic-to/"

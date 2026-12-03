@@ -2,6 +2,8 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "outDir": "./out-tsc/worker",
+    // Die Typdateien von transformers.js passen nicht zu lib.dom; geprüft wird nur eigener Code.
+    "skipLibCheck": true,
     "lib": [
       "es2022",
       "dom"
