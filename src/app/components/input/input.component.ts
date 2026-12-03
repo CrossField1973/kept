@@ -15,6 +15,8 @@ import { drawingHasTransparency } from '../../utils/drawing-background';
 import { bgImages, bgColors } from 'src/app/interfaces/tooltip';
 import { SharedService, type WidgetCreateRequest } from 'src/app/services/shared.service';
 import { LocalTranscriptionService } from 'src/app/services/local-transcription.service';
+import { LiveTranscription } from 'src/app/utils/live-transcription';
+import type { TranscriptionSettings } from 'src/app/services/auth.service';
 import { BehaviorSubject, Subscription, Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 import { LabelI } from 'src/app/interfaces/labels';
@@ -1932,6 +1934,7 @@ export class InputComponent implements OnInit {
       return
     }
     try {
+      const liveSettings = this.liveTranscriptionAllowed() ? this.auth.getTranscriptionSettings().catch(() => null) : Promise.resolve(null)
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
       const type = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus']
         .find(candidate => MediaRecorder.isTypeSupported(candidate))
@@ -1947,6 +1950,8 @@ export class InputComponent implements OnInit {
       this.audioElapsedSeconds = 0
       this.audioTimer = setInterval(() => { this.audioElapsedSeconds++; this.cd.detectChanges() }, 1000)
       this.cd.detectChanges()
+      const settings = await liveSettings
+      if (settings?.enabled && this.audioRecording) this.beginLiveTranscription(stream, settings)
     } catch {
       this.releaseAudioRecorder()
       this.showAttachmentMessage('Microphone access was denied or is unavailable.')
@@ -1963,6 +1968,8 @@ export class InputComponent implements OnInit {
     event?.preventDefault()
     event?.stopPropagation()
     this.audioCancelled = true
+    this.liveSession?.cancel()
+    this.liveSession = undefined
     if (this.audioRecorder?.state === 'recording') this.audioRecorder.stop()
     else this.releaseAudioRecorder()
   }
@@ -1980,9 +1987,11 @@ export class InputComponent implements OnInit {
     const chunks = this.audioChunks
     const cancelled = this.audioCancelled
     this.audioChunks = []
+    const live = this.liveSession
+    this.liveSession = undefined
     this.releaseAudioRecorder()
     this.cd.detectChanges()
-    if (cancelled || !chunks.length) return
+    if (cancelled || !chunks.length) { live?.cancel(); return }
     const base = recordedType.split(';')[0].trim().toLowerCase()
     const type = ['audio/webm', 'audio/mp4', 'audio/ogg'].includes(base) ? base : 'audio/webm'
     const extension = type === 'audio/mp4' ? 'm4a' : type === 'audio/ogg' ? 'ogg' : 'webm'
@@ -1992,7 +2001,8 @@ export class InputComponent implements OnInit {
     const file = new File([new Blob(chunks, { type })], name, { type })
     await this.addAttachmentFiles([file])
     this.cd.detectChanges()
-    void this.transcribeRecording(file)
+    if (live) void this.finishLiveTranscription(live, file)
+    else void this.transcribeRecording(file)
   }
 
   audioTranscribing = false
@@ -2000,6 +2010,87 @@ export class InputComponent implements OnInit {
 
   // Der Text kommt vom Whisper-Server, den ein Admin in den Einstellungen einrichtet.
   // Verschlüsselte Notizen werden nie nach außen geschickt.
+  // ── Transkription während der Aufnahme ─────────────────────────────────────
+  private liveSession?: LiveTranscription
+  private liveLine?: HTMLElement
+  private liveLeftover: string[] = []
+  private liveErrorShown = false
+
+  private liveTranscriptionAllowed() {
+    return !this.auth.isLocal && !(this.isEditing && this.noteLock.isEncrypted(this.noteToEdit))
+  }
+
+  private beginLiveTranscription(stream: MediaStream, settings: TranscriptionSettings) {
+    const generation = this.editorGeneration
+    this.liveLine = undefined
+    this.liveLeftover = []
+    this.liveErrorShown = false
+    const session = new LiveTranscription({
+      stream,
+      transcribe: file => this.transcribeWith(settings, file),
+      onText: text => {
+        if (generation === this.editorGeneration) this.appendLiveText(text)
+        else this.liveLeftover.push(text)
+      },
+      onError: error => {
+        if (this.liveErrorShown) return
+        this.liveErrorShown = true
+        this.showAttachmentMessage((error as any)?.error?.error || (error as any)?.message || 'Could not transcribe the recording.')
+      }
+    })
+    try {
+      session.start()
+      this.liveSession = session
+    } catch {
+      this.liveSession = undefined
+    }
+  }
+
+  // Fortlaufender Text: ein Absatz, der mit jedem Stück wächst.
+  private appendLiveText(text: string) {
+    const body = this.activeBody()
+    if (!body) return
+    if (this.liveLine && body.contains(this.liveLine)) this.liveLine.textContent = `${this.liveLine.textContent} ${text}`
+    else {
+      const line = document.createElement('div')
+      line.textContent = text
+      if (body.textContent?.trim()) body.append(line)
+      else body.replaceChildren(line)
+      this.liveLine = line
+    }
+    this.onNoteBodyInput(body)
+  }
+
+  private async finishLiveTranscription(live: LiveTranscription, file: File) {
+    this.transcribingName = file.name
+    this.audioTranscribing = true
+    this.audioTranscribeProgress = null
+    this.cd.detectChanges()
+    try {
+      await live.finish()
+      if (this.liveLeftover.length) {
+        const text = this.liveLeftover.join(' ')
+        this.liveLeftover = []
+        await this.appendTranscriptToSavedNote(file.name, text)
+      }
+    } finally {
+      this.liveLine = undefined
+      this.transcribingName = ''
+      this.audioTranscribing = false
+      this.cd.detectChanges()
+    }
+  }
+
+  private async transcribeWith(settings: TranscriptionSettings, file: File): Promise<string> {
+    if (settings.mode === 'local') {
+      return await this.localTranscription.transcribe(file, settings.localModel || 'base', settings.language || '', progress => {
+        this.audioTranscribeProgress = progress
+        this.cd.detectChanges()
+      })
+    }
+    return await this.auth.transcribeAudio(file)
+  }
+
   // Die Transkription läuft unabhängig vom Editor weiter: Ist die Notiz inzwischen geschlossen,
   // wird der Text direkt an die gespeicherte Notiz angehängt.
   transcribingName = ''
@@ -2018,12 +2109,7 @@ export class InputComponent implements OnInit {
       this.audioTranscribing = true
       this.audioTranscribeProgress = null
       this.cd.detectChanges()
-      const text = settings.mode === 'local'
-        ? await this.localTranscription.transcribe(file, settings.localModel || 'base', settings.language || '', progress => {
-            this.audioTranscribeProgress = progress
-            this.cd.detectChanges()
-          })
-        : await this.auth.transcribeAudio(file)
+      const text = await this.transcribeWith(settings, file)
       if (!text) {
         if (manual) this.showAttachmentMessage('No speech was recognised in the recording.')
         return
